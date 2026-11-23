@@ -17,6 +17,7 @@ Pixel 4a's drivers is lopro104/hakios_kernel_google_sunfish, branch `sunfish-27`
 | GPU | `gpu=1 metal=1 metal_procs=backboardd`: the Adreno 618 and the Metal plug-in built `CHIP=618` (`HAKIOS_METAL_CHIP=618 darwin/userland/metal.sh`); backboardd draws with Metal, Liquid Glass included. SpringBoard and apps still draw in software. |
 | Storage | `ufs_write=2 var_store=1 var_store_dev=dsudata var_store_keychain=1`: `/private/var` (settings, joined networks, the keychain, unencrypted) packed into the DSU install's `userdata_gsi` (2 GiB, two 1 GiB slots) every 5 minutes and unpacked at boot. Not into `darwin`: from 8 GiB on it is iOS 16.5's data volume. A DSU reinstall empties it. |
 | Flashlight | `torch=3` (feature `torch-pm6150l`, `torch { flash = <0x5d3>; alarm = <0x424>; }`): the rear LED on channels 0 and 1 at up to Android's 300 mA, through AVFlashlight / Control Center. |
+| Temperature | SoC sensors (TSENS 0x0c263000/0x0c265000) every second, `thermal { floor-mhz = <1000 1100>; }`. Run with `thermal=2`: with every core at its top row and the default look-only `thermal=1`, the big cores' sensors reached 95 C within minutes of boot (2026-11-23). |
 | Not yet | sound, camera, cellular, Bluetooth, the system in the phone's own partition. |
 
 ## How it was made

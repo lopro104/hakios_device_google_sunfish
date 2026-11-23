@@ -22,6 +22,12 @@
 		byte-order = "msb-first";   // high byte first: the 16.5 port's cmdbright, which ran on this panel
 	};
 
+	// The SoC's temperature sensors (soc.dtsi thermal { tsens }), read every second; thermal=1 (the default) only logs the
+	// hottest, thermal=2 holds the cores back when hot -- never below these (cores 0-5 A55, cores 6-7 A76; MHz)
+	thermal {
+		floor-mhz = <1000 1100>;
+	};
+
 	// The flashlight, for the feature "torch-pm6150l": the PM6150L's flash LED module (qcom,qpnp-flash-led-v2 at
 	// 0xd300 of SPMI slave 5; the rear LED on channels 0 and 1) and that PMIC's temperature alarm (slave 4, 0x2400),
 	// as the Darwin 16.5 port's torch_sunfish lit it on this phone.
