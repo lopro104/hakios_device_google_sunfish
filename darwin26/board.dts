@@ -10,7 +10,7 @@
 	// Nothing yet: a feature is listed once its driver has been seen to work on this board under Darwin 26/27
 	// (Documentation/porting.md goes through them in the order to try). The Darwin 16.5 port of this phone
 	// (lopro104/hakios_device_google_sunfish) has drivers for all of them; none is ported yet.
-	features = "cpufreq-epss", "touch-ftm5", "buttons-pmic", "battery-pm6150", "wifi-wcn3990", "gpu-a618"; // cpufreq-epss: either layout (soc.dtsi cpufreq { block = "osm" })
+	features = "cpufreq-epss", "touch-ftm5", "buttons-pmic", "battery-pm6150", "wifi-wcn3990", "gpu-a618", "torch-pm6150l"; // cpufreq-epss: either layout (soc.dtsi cpufreq { block = "osm" })
 
 	// The panel: qcom,mdss_dsi_sofef01_sdc_1080p_cmd ("sofef01 cmd mode dsi sdc panel")
 	backlight {
@@ -20,6 +20,14 @@
 		max = <1023>;
 		bytes = <2>;
 		byte-order = "msb-first";   // high byte first: the 16.5 port's cmdbright, which ran on this panel
+	};
+
+	// The flashlight, for the feature "torch-pm6150l": the PM6150L's flash LED module (qcom,qpnp-flash-led-v2 at
+	// 0xd300 of SPMI slave 5; the rear LED on channels 0 and 1) and that PMIC's temperature alarm (slave 4, 0x2400),
+	// as the Darwin 16.5 port's torch_sunfish lit it on this phone.
+	torch {
+		flash = <0x5d3>;
+		alarm = <0x424>;
 	};
 
 	// The keys on the PMICs, for the feature "buttons-pmic": SPMI slave << 8 | the high byte of the
