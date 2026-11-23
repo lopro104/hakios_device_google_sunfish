@@ -26,8 +26,13 @@
 		                                // port's cmdpanel turned autorefresh on there, on this phone)
 	};
 
-	// (pins { }: not yet. The SM7150's TLMM is in tiles -- west 0x03500000, north 0x03900000, south 0x03d00000
-	// (pinctrl-sdmmagpie.c, the 16.5 port's drivers) -- where pins { } has one base; added with the first part driver.)
+	// The SM7150's TLMM is in tiles -- west 0x03500000, north 0x03900000, south 0x03d00000 (pinctrl-sdmmagpie.c) --
+	// and pins { } has one base: the north tile's, where GPIO n is at + 0x1000 * n as for one block. It holds the
+	// pins the part drivers use so far: the vibration motor's 46, 47 and 11 (the 16.5 port drove them so, on this phone).
+	// A pin of another tile is not reachable through it.
+	pins {
+		tlmm = <0x03900000>;
+	};
 
 	// The PMIC arbiter (qcom,spmi-pmic-arb), by its reg-names: for the features "buttons-pmic",
 	// "torch-pm8350c" and "camera-sm7325".
