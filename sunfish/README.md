@@ -19,10 +19,10 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | GPU | Adreno 618 with the Metal plug-in built for it (`HAKIOS_METAL_CHIP=618`): Liquid Glass, blur, wallpapers. 30-45 fps scrolling. |
 | Wi-Fi | Scan, WPA2 join from Settings, DHCP, Safari, SSH (`mpss=1 wlanprobe=8`). |
 | Bluetooth | WCN3990 over the UART (`bt=2`): on/off in Settings and Control Center. Pairing and audio not yet tested. |
-| Sound | Speaker and microphone through the audio DSP (`adsp=9`): ringtones, clicks, video. |
+| Sound | The speaker through the audio DSP (`adsp=9`): ringtones, clicks, video; quieter than Android (no protection firmware, so the amplifier is kept at low gain). The microphone records in the kernel but is not connected to iOS yet. |
 | Sensors | Accelerometer, gyroscope, light sensor (`fastrpc=1 sns=2`): auto-rotate, auto-brightness. |
 | Flashlight, vibration | `torch=3`, `haptic=5`. |
-| Not yet | Cellular, camera, the 3.5 mm jack, booting without the PC. |
+| Not yet | Cellular, camera, the microphone in iOS, the 3.5 mm jack, booting without the PC. |
 
 ## How it was made
 

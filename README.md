@@ -1,6 +1,6 @@
 # Device: Qualcomm Technologies, Inc. SDMMAGPIE SoC (sunfish)
 
-> **iOS 27.2 runs on the Pixel 4a**: home screen, touch, buttons, battery, Wi-Fi, Bluetooth, sound, sensors
+> **iOS 27.2 runs on the Pixel 4a**: home screen, touch, buttons, battery, Wi-Fi, Bluetooth, the speaker, sensors
 > (auto-rotate, auto-brightness), flashlight, vibration, and the Adreno 618 drawing Liquid Glass through Metal.
 > **To build and boot it: [ios27/BUILDING.md](ios27/BUILDING.md)**; what works: [sunfish/README.md](sunfish/README.md);
 > the boot arguments in plain words: [ios27/BOOT-ARGS.md](ios27/BOOT-ARGS.md). The kernel is
