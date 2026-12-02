@@ -1,0 +1,45 @@
+# Pixel 4a (sunfish) for HakiOS `common` (xnu-12377, Darwin 26/27)
+
+The device package for upstream's new tree (oosexgang/hakios-xnu-kernel, branch `common`). The kernel with the
+Pixel 4a's drivers is lopro104/hakios_kernel_google_sunfish, branch `sunfish-27`; `tools/device.py add sunfish --from
+<this repository>` (or `ios27/build.sh board`) copies this directory into its `arch/arm64/boot/dts/sunfish/`.
+How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
+
+## State (iOS 27.2, 24B119, December 2026)
+
+| What | State |
+| --- | --- |
+| Boot | From RAM: `fastboot boot` of U-Boot + the HakiOS loader, nothing flashed. Lock screen about 90 s after the kernel starts. |
+| System | In the phone's own 20 GiB `darwin` partition (`root_darwin=1`): the iOS system image, then the firmware container (modem, Wi-Fi). |
+| Data | `/private/var` on the flash, in `darwin` from 8 GiB on: an HFS Plus volume (`var_hfs=`) or the APFS volume the first boot makes (`var_apfs=1`). |
+| CPU | 8 cores, `bootcpu=7`, OSM frequency scaling (`cpufreq=1`), temperature limit (`thermal=2`). |
+| Display | Command-mode panel (`panel_autorefresh=1`); brightness slider and auto-brightness (`backlight=2`, light sensor). |
+| Touch, buttons | FTM5 touch screen, power and volume keys. |
+| Battery | Level and charging from the PM6150 (`pm6150_battery=1`), corrected toward the cell's voltage. |
+| GPU | Adreno 618 with the Metal plug-in built for it (`HAKIOS_METAL_CHIP=618`): Liquid Glass, blur, wallpapers. 30-45 fps scrolling. |
+| Wi-Fi | Scan, WPA2 join from Settings, DHCP, Safari, App Store (`mpss=1 wlanprobe=8`). |
+| Bluetooth | WCN3990 over the UART (`bt=2`): on/off in Settings and Control Center. Pairing and audio not yet tested. |
+| Sound | Speaker and microphone through the audio DSP (`adsp=9`): ringtones, clicks, video. |
+| Sensors | Accelerometer, gyroscope, light sensor (`fastrpc=1 sns=2`): auto-rotate, auto-brightness. |
+| Flashlight, vibration | `torch=3`, `haptic=5`. |
+| Not yet | Cellular, camera, the 3.5 mm jack, booting without the PC. |
+
+## How it was made
+
+- `tools/boards.py new sunfish --soc sm7150 --dts phone.dts` from EvolutionX's dtb.img + dtbo.img (MP1.0 overlay
+  applied with ufdt_apply_overlay), then filled in from the Darwin 16.5 port's measured values: loader fb-base
+  0x9c000000, io window, GIC, PON on the PM6150; display clocks from msm-4.14's gcc/dispcc-sdmmagpie.c; OSM cpufreq
+  domains.
+- The kernel needs `vtimer_intid=19` (the SM7150's virtual timer PPI) and `panel_autorefresh=1`.
+- `board.dts`'s `storage { }` is each phone's own (the `darwin` partition's GUIDs and LBAs): a template here,
+  filled in by `ios27/storage.sh` into the kernel tree's copy, which is not in git.
+
+## Traps
+
+- Stopping the modem (PAS shutdown) never returns: run with `mpss_no_shutdown=1`, and restart the phone before the next
+  run.
+- A second GPU bring-up without a phone restart fails at step 16 (RSCC/PDC left programmed).
+- The Metal plug-in must be built for the A618 (`HAKIOS_METAL_CHIP=618`); built for another chip it refuses the GPU.
+  Its test kernels too (`make air-fixtures fixtures CHIP_ID=0x06010800` with an LLVM 20 `llvm-as`).
+- The Bluetooth controller only answers once the modem runs (about a minute after boot); the service bluetoothd looks
+  for is published from the start of the bring-up, so iOS waits for it instead of deciding there is no Bluetooth.

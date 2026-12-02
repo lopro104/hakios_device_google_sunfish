@@ -10,7 +10,7 @@
 	// Nothing yet: a feature is listed once its driver has been seen to work on this board under Darwin 26/27
 	// (Documentation/porting.md goes through them in the order to try). The Darwin 16.5 port of this phone
 	// (lopro104/hakios_device_google_sunfish) has drivers for all of them; none is ported yet.
-	features = "cpufreq-epss", "touch-ftm5", "buttons-pmic", "battery-pm6150", "wifi-wcn3990", "gpu-a618", "torch-pm6150l", "haptic-drv2624"; // cpufreq-epss: either layout (soc.dtsi cpufreq { block = "osm" })
+	features = "cpufreq-epss", "touch-ftm5", "buttons-pmic", "battery-pm6150", "wifi-wcn3990", "gpu-a618", "torch-pm6150l", "haptic-drv2624", "bluetooth-wcn-uart"; // cpufreq-epss: either layout (soc.dtsi cpufreq { block = "osm" })
 
 	// The panel: qcom,mdss_dsi_sofef01_sdc_1080p_cmd ("sofef01 cmd mode dsi sdc panel")
 	backlight {
@@ -35,6 +35,18 @@
 		flash = <0x5d3>;
 		alarm = <0x424>;
 	};
+
+	// The port's own partition (darwin): iOS 27's system and the firmware container from block 0, the kernel's
+	// writes (var_store, the HFS Plus data volume) from write-first on. Its GUIDs and LBAs are each phone's own: made
+	// when the partition is (ios27/BUILDING.md, "The darwin partition"), filled in by ios27/storage.sh into a copy of
+	// this file that stays out of git. Without this node the kernel does not write to the flash.
+	// storage {
+	//	type-guid = "TYPE-GUID";
+	//	unique-guid = "UNIQUE-GUID";
+	//	first-lba = <FIRST>;
+	//	last-lba = <LAST>;
+	//	write-first = <2042368>;
+	// };
 
 	// The vibration motor: a TI DRV2624 at 0x5a on the serial engine 9's pins (qup13 under Android), driven by hand;
 	// its reset on GPIO 11 (Android's live device tree; the 16.5 port's driver, run on this phone 2026-11-09/10)
@@ -69,6 +81,28 @@
 		// memory-size = <0x02200000>;
 	// };
 
+	// Bluetooth: the WCN3990's Bluetooth half on QUP0 serial engine 3 (qcom,qup_uart@0x88c000), pins 38 CTS, 39 RTS,
+	// 40 TX, 41 RX (function qup03) in the TLMM's south tile; the clocks from gcc-sdmmagpie.c (wrap0 m/s AHB, s3; votes
+	// in APCS_CLOCK_BRANCH_ENA_VOTE_1: core 2x 9, core 8, m AHB 6, s AHB 7, s3 13). Its supplies are the Wi-Fi half's
+	// and on already; it is woken over the UART. The 16.5 port drove it so (hakios.bt_sunfish.c). Firmware: the phone's
+	// /vendor/bt_firmware/image crbtfw21.tlv and crnv21.bin (whose tag 17 asks for in-band sleep and 3.2 Mbaud: byte 2).
+	bluetooth {
+		serial-engine = <0x88c000>;
+		wrapper = <0x8c0000>;
+		clocks = <0x17004 0x17008 0x173c0>;
+		clock-source = <0x173c4>;
+		vote-register = <0x5200c>;
+		votes = <9 8 6 7 13>;
+		uart-pins = <38 39 40 41>;
+		uart-function = <1>;
+		tlmm = <0x03d00000>;
+		power = "pulses";
+		nvm-baud-byte = <2>;
+		speed-index = <14>;           // 3 Mbaud (the 16.5 port's speed; A2DP needs it)
+		rampatch = "crbtfw21.tlv";
+		nvm = "crnv21.bin";
+	};
+
 	// The microphones' codec, for the feature "mic-wcd938x": its reset pin is from the tree.
 	mic {
 		codec-reset = <29>;
@@ -79,6 +113,10 @@
 	loader {
 		fb-base = <0x9C000000>;
 		log-other-cpu;
+		// `fastboot reboot' into the bootloader (the 16.5 loader's): the PM6150's SOFT_RB_SPARE (slave 0, 0x88f)
+		// = 2 << 1, and the IMEM restart cookie
+		reboot-reason = <0x0088f 4>;
+		reboot-cookie = <0x146aa65c 0x77665500>;
 	};
 
 	// The first Darwin 26/27 runs: the kernel on a big core (7, a Cortex-A76) as on 16.5, the EL1 virtual timer on
@@ -89,6 +127,6 @@
 		cpus = <8>;
 		bootargs = "bootcpu=7", "vtimer_intid=19", "panel_autorefresh=1", "gpu=0", "metal=0", "wifi=0",
 		           "adsp=0", "sound=0", "cam=0", "touchscreen=1", "touch_delay=3", "buttons=1", "battery=0",
-		           "launchd_unsecure_cache=1", "loader_return_after=0";
+		           "launchd_unsecure_cache=1", "loader_return_after=0", "bt=2";
 	};
 };

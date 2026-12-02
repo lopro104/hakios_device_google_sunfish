@@ -1,0 +1,12 @@
+# The Pixel 4a's iOS 27 job list (RC_JOBS for darwin/userland/root26-darwin.sh; ios27/build.sh passes it): what
+# com.hakios.demo starts once the system runs. SSH=1 ios27/build.sh takes darwin/userland/rc.jobs.ssh instead (the same,
+# plus an SSH server, darwin/userland/ssh.sh, and the lock screen swiped away 100 s after boot).
+#   trail            the kernel's log saved to the data volume every 60 s (a freeze leaves its last minute)
+#   hakios-fastrpc   the sensors DSP's file server (boot-arg fastrpc=1; files from ios27/firmware/sensors-fw)
+#   hakios-sensors   accelerometer, gyroscope and light sensor into iOS (sns=2): rotation, auto-brightness
+#   hakios-drop      files from the computer into Files' "On My iPhone"
+/hakios/bin/trail 60 &
+/hakios/bin/hakios-fastrpc 0 &
+/hakios/bin/hakios-sensors --hakios-orient --sns-delay 20 &
+/hakios/bin/hakios-drop &
+/hakios/bin/net_test wifi

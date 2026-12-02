@@ -2,3 +2,7 @@ prebuilt/
 *.bin
 *.dtb
 apps/*/build/
+ios27/firmware/
+ios27/out/
+ios27/local.env
+ios27/firmware.new/
