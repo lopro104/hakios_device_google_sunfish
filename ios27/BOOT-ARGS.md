@@ -29,6 +29,7 @@ That list is generated from the code, so it is always current; this page only ex
 | `ufs_var_first=2097152` | Where the data volume starts inside `darwin` (block 2097152 = 8 GiB in). |
 | `var_apfs=1` | `/private/var` (settings, apps' data) on an APFS volume that the first boot creates by itself. `DATA=apfs`, the default. |
 | `var_hfs=ufs_darwin_data` | `/private/var` on a journaled HFS Plus volume made beforehand instead. `DATA=hfs`. |
+| `var_apfs=over_hfs` | Once, to move from `DATA=hfs` to APFS: the APFS volume is made over the HFS Plus one, whose data is lost. `var_apfs=1` never writes over it. |
 
 ## Speed and heat
 
