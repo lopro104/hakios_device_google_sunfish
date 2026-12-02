@@ -52,34 +52,41 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/image" "$tmp/sensors-fw/soc0" "$tmp/container/modem" "$tmp/container/rmtfs" "$tmp/container/tftp" "$tmp/container/wlan"
 
-# ---- the common blobs: from the vendor tree, or from the phone's /vendor
-fetch() {       # fetch VENDOR_RELATIVE_PATH DEST
-	if [ -n "$vendor" ]; then cp -a "$vendor/$1" "$2"; else adb pull "/vendor/$1" "$2" >/dev/null; fi
-}
-for f in $IMAGE_FILES; do fetch "firmware/$f" "$tmp/image/$f"; done
-if [ -n "$vendor" ]; then
-	cp "$vendor"/firmware/adsp.* "$tmp/image/"
-	cp -a "$vendor/etc/sensors" "$tmp/sensors-fw/sensors"
+# ---- the common blobs: from the vendor tree, or from the phone's /vendor. On the phone SELinux keeps the shell out of
+# /vendor/firmware, so they are packed into one archive under su, pulled, and the archive removed again.
+if [ -z "$vendor" ]; then
+	stage=/data/local/tmp/hakios-vendor.tar
+	adb shell "su -c 'cd / && tar -cf $stage vendor/firmware vendor/etc/sensors vendor/firmware_mnt/image 2>/dev/null; chmod 644 $stage'" >/dev/null 2>&1 || true
+	got=0; adb pull "$stage" "$tmp/vendor.tar" >/dev/null 2>&1 || got=1
+	adb shell "su -c 'rm -f $stage'" >/dev/null 2>&1 || true
+	[ $got -eq 0 ] || { echo "extract-firmware.sh: cannot read /vendor under su (root in Android is needed)" >&2; exit 1; }
+	# (the phone's read-only directories made writable, or neither this script nor its cleanup could remove them)
+	mkdir -p "$tmp/phone" && tar -xf "$tmp/vendor.tar" -C "$tmp/phone" && rm -f "$tmp/vendor.tar" && chmod -R u+w "$tmp/phone"
+	vendor_root=$tmp/phone/vendor
 else
-	for f in $(adb shell 'ls /vendor/firmware/' | tr -d '\r' | grep '^adsp\.'); do adb pull "/vendor/firmware/$f" "$tmp/image/$f" >/dev/null; done
-	adb pull /vendor/etc/sensors "$tmp/sensors-fw/sensors" >/dev/null
+	vendor_root=$vendor
 fi
-fetch firmware/wlanmdsp.mbn "$tmp/container/tftp/wlanmdsp.mbn"
-fetch firmware/bdwlan-sunfish.bin "$tmp/container/wlan/bdwlan-sunfish.bin"
+for f in $IMAGE_FILES; do cp "$vendor_root/firmware/$f" "$tmp/image/$f"; done
+cp "$vendor_root"/firmware/adsp.* "$tmp/image/"
+cp -a "$vendor_root/etc/sensors" "$tmp/sensors-fw/sensors"
+cp "$vendor_root/firmware/wlanmdsp.mbn" "$tmp/container/tftp/wlanmdsp.mbn"
+cp "$vendor_root/firmware/bdwlan-sunfish.bin" "$tmp/container/wlan/bdwlan-sunfish.bin"
 if [ -n "$modem" ]; then
 	command -v mcopy >/dev/null || { echo "extract-firmware.sh: --modem needs mtools (mcopy)" >&2; exit 1; }
 	mcopy -n -i "$modem" '::/image/modem.*' '::/image/qdsp6m.qdb' '::/image/modemr.jsn' '::/image/version.cfg' "$tmp/container/modem/"
 else
 	# (the modem partition, mounted read-only by Android at /vendor/firmware_mnt)
-	for f in $(adb shell 'ls /vendor/firmware_mnt/image/' | tr -d '\r' | grep -E '^(modem\.(mdt|b[0-9]+)|qdsp6m\.qdb|modemr\.jsn|version\.cfg)$'); do
-		adb pull "/vendor/firmware_mnt/image/$f" "$tmp/container/modem/$f" >/dev/null
+	for f in "$vendor_root"/firmware_mnt/image/*; do
+		case ${f##*/} in modem.mdt|modem.b[0-9]*|qdsp6m.qdb|modemr.jsn|version.cfg) cp "$f" "$tmp/container/modem/" ;; esac
 	done
 fi
+rm -rf "$tmp/phone"
 ls "$tmp/image"/adsp.mdt "$tmp/container/modem/modem.mdt" >/dev/null
 
 # ---- this phone's own: soc0 (no serial_number) and the modem's file system partitions (read only, under su)
 for f in $SOC0_FILES; do
-	adb shell "cat /sys/devices/soc0/$f 2>/dev/null" | tr -d '\r' > "$tmp/sensors-fw/soc0/$f" || true
+	# (under su: SELinux keeps the shell out of soc0 on some ROMs, EvolutionX's among them)
+	adb shell "su -c 'cat /sys/devices/soc0/$f' 2>/dev/null" | tr -d '\r' > "$tmp/sensors-fw/soc0/$f" || true
 	[ -s "$tmp/sensors-fw/soc0/$f" ] || rm -f "$tmp/sensors-fw/soc0/$f"
 done
 stage=/data/local/tmp/hakios-rmtfs
