@@ -58,7 +58,8 @@ root)
 	say "the small image (/hakios)"
 	jobs=$IOS27_DIR/rc.jobs
 	[ "${SSH:-0}" = 1 ] && jobs=$HAKIOS/darwin/userland/rc.jobs.ssh
-	( cd "$HAKIOS" && . darwin/userland/env.sh && RC_JOBS=$jobs bash darwin/userland/root26-darwin.sh )
+	# the empty data volume (var_apfs=1) as big as this phone's window: darwin from ufs_var_first=2097152 on, 12 GiB
+	( cd "$HAKIOS" && . darwin/userland/env.sh && RC_JOBS=$jobs VAR_APFS_BLOCKS=3145723 bash darwin/userland/root26-darwin.sh )
 	;;
 dsuboot)
 	# the RAM disk of a boot: the small image, stage0dsu as /sbin/launchd (it mounts the system from the darwin
