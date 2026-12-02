@@ -24,6 +24,8 @@
 		dsi0 = <0x0ae94000>;            // the first DSI controller (cell-index 0), reg "dsi_ctrl"
 		pingpong = <0x0ae71000>;        // PINGPONG_0: MDP 0xae01000 + 0x70000 (Linux dpu_5_2_sm7150.h; the 16.5
 		                                // port's cmdpanel turned autorefresh on there, on this phone)
+		intf1 = <0x0ae6b800>;           // INTF_1 (mdp_intf_base): DPU 5's tear check and autorefresh are here, +0x280..+0x2b4;
+		                                // the bootloader leaves autorefresh on at +0x2b4 (0x80000001, read 2 December 2026)
 	};
 
 	// The SM7150's TLMM is in tiles -- west 0x03500000, north 0x03900000, south 0x03d00000 (pinctrl-sdmmagpie.c) --

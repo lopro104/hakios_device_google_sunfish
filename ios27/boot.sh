@@ -30,7 +30,7 @@ esac
 ARGS="cpus=8 bootcpu=7 vtimer_intid=19 loader_return_after=0 launchd_unsecure_cache=1 $IDENTITY
 ufs=2 ufs_write=1 root_darwin=1 ufs_var_first=2097152 $DATA_ARG
 cpufreq=1 thermal=2 ddr=0
-panel_autorefresh=1 backlight=2 touchscreen=1 touch_delay=3 buttons=1
+panel_autorefresh=1 panel_sleep=1 backlight=2 touchscreen=1 touch_delay=3 buttons=1
 gpu=1 metal=1
 pm6150_battery=1 torch=3 haptic=5
 mpss=1 wlanprobe=8 mpss_no_shutdown=1 bt=2

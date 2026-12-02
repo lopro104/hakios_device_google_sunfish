@@ -43,6 +43,7 @@ That list is generated from the code, so it is always current; this page only ex
 | Argument | What it does |
 | --- | --- |
 | `panel_autorefresh=1` | Keep refreshing the panel by itself (it is a "command mode" panel that otherwise shows only what is pushed to it). |
+| `panel_sleep=1` | Put the panel to sleep while the screen is off (and stop the display engine sending it frames): about 95 mA less while locked (565 -> 470 mA, measured). Without it the screen is only made black. |
 | `backlight=2` | Brightness control: the slider in Control Center and Settings, auto-brightness, screen off when locked. |
 | `touchscreen=1` | The touch screen (FTM5). |
 | `touch_delay=3` | Start touch 3 seconds after the kernel. |
