@@ -77,7 +77,7 @@ That list is generated from the code, so it is always current; this page only ex
 
 | Argument | What it does |
 | --- | --- |
-| `adsp=9` | Start the audio DSP and give iOS the speaker and microphone (all 9 steps; lower numbers stop early for testing). |
+| `adsp=9` | Start the audio DSP and give iOS the speaker (all 9 steps; lower numbers stop early for testing, `adsp=10` records from the microphone in the kernel only). |
 | `adsp_delay=40` | Start the DSP 40 s after the kernel, once the modem is up (they share some hardware). |
 | `fastrpc=1` | The channel the sensors DSP uses to read its configuration files. |
 | `sensors=0` | The older in-kernel sensor driver: off, the user-space one below is used. |
