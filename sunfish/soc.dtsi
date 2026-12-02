@@ -26,6 +26,12 @@
 		                                // port's cmdpanel turned autorefresh on there, on this phone)
 		intf1 = <0x0ae6b800>;           // INTF_1 (mdp_intf_base): DPU 5's tear check and autorefresh are here, +0x280..+0x2b4;
 		                                // the bootloader leaves autorefresh on at +0x2b4 (0x80000001, read 2 December 2026)
+		// frames shown by address (flipping): the bootloader scans its framebuffer (0x9c000000, 1080 x 2340) out through
+		// VIG0 (MDP 0xae01000 + 0x4000, Linux dpu_5_2_sm7150.h) on CTL_0 (+0x1000), VIG0's CTL_FLUSH bit 0: read with the
+		// loader's "oem peek" on 2 December 2026 (SRC0_ADDR 0x9c000000, SRC_SIZE 0x09240438, CTL_LAYER0 0x01000005)
+		scanout-pipe = <0x0ae05000>;
+		scanout-flush-bit = <0>;
+		ctl0 = <0x0ae02000>;
 	};
 
 	// The SM7150's TLMM is in tiles -- west 0x03500000, north 0x03900000, south 0x03d00000 (pinctrl-sdmmagpie.c) --
