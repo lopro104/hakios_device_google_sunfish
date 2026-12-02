@@ -18,7 +18,7 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | Battery | Level and charging from the PM6150 (`pm6150_battery=1`), corrected toward the cell's voltage. |
 | GPU | Adreno 618 with the Metal plug-in built for it (`HAKIOS_METAL_CHIP=618`): Liquid Glass, blur, wallpapers. 30-45 fps scrolling. |
 | Wi-Fi | Scan, WPA2 join from Settings, DHCP, Safari, SSH (`mpss=1 wlanprobe=8`). |
-| Bluetooth | WCN3990 over the UART (`bt=2`): on/off in Settings and Control Center. Pairing and audio not yet tested. |
+| Bluetooth | WCN3990 over the UART (`bt=2`): on/off in Settings and Control Center, pairing, audio to Bluetooth headphones and speakers. |
 | Sound | The speaker through the audio DSP (`adsp=9`): ringtones, clicks, video; quieter than Android (no protection firmware, so the amplifier is kept at low gain). The microphone records in the kernel but is not connected to iOS yet. |
 | Sensors | Accelerometer, gyroscope, light sensor (`fastrpc=1 sns=2`): auto-rotate, auto-brightness. |
 | Flashlight, vibration | `torch=3`, `haptic=5`. |
