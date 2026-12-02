@@ -137,6 +137,10 @@ Restarting the phone without the PC brings Android back. The kernel's log, at an
 
 [BOOT-ARGS.md](BOOT-ARGS.md) explains every boot argument `boot.sh` passes.
 
+To boot from Windows as well, `ios27/windows-kit.sh [DIR]` makes a folder with the built files, Google's
+platform-tools and `boot.cmd` (a PowerShell copy of `boot.sh`, no Python needed); it holds the phone's identity, so keep
+it private. Run it again after each build. Its README.txt covers the USB driver for the loader.
+
 ## Notes
 
 - `DATA=hfs` in `ios27/local.env` keeps `/private/var` on an HFS Plus volume made beforehand (how the first install

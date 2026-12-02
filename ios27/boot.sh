@@ -37,6 +37,8 @@ mpss=1 wlanprobe=8 mpss_no_shutdown=1 bt=2
 adsp=9 adsp_delay=40 fastrpc=1 sensors=0 sns=2"
 ARGS=$(echo $ARGS)
 for e in ${1:-}; do ARGS=$(echo " $ARGS " | sed "s/ ${e%%=*}=[^ ]*//"); done
+# PRINT_ARGS=1: only print them (ios27/windows-kit.sh)
+[ -z "${PRINT_ARGS:-}" ] || { echo "$ARGS"; exit 0; }
 
 F="timeout 60 fastboot -s xnuloader"
 if ! fastboot devices | grep -q xnuloader; then
