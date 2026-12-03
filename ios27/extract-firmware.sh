@@ -14,7 +14,8 @@
 #
 # What it makes:
 #   firmware/image/       GPU (a615_zap.*, a618_gmu.bin, a630_sqe.fw), Bluetooth (crbtfw21.tlv, crnv21.bin) and the
-#                         audio DSP (adsp.mdt, adsp.bNN): copied into the boot image's fw/
+#                         audio DSP (adsp.mdt, adsp.bNN), the video engine (venus.mdt, venus.bNN): copied into the
+#                         boot image's fw/
 #   firmware/sensors-fw/  sensors/ (Android's /vendor/etc/sensors) and soc0/ (this phone's /sys/devices/soc0, without
 #                         its serial number): what hakios-fastrpc serves the sensors DSP
 #   firmware/container/   the firmware container written after the system image: modem/ (the modem partition's
@@ -69,6 +70,7 @@ else
 fi
 for f in $IMAGE_FILES; do cp "$vendor_root/firmware/$f" "$tmp/image/$f"; done
 cp "$vendor_root"/firmware/adsp.* "$tmp/image/"
+cp "$vendor_root"/firmware/venus.* "$tmp/image/"	# the video engine (venus.mdt, venus.bNN: TrustZone PAS 9)
 # the speaker amplifiers' protection firmware and the tuning of each (R- the bottom one): loaded into the amplifiers
 # by the kernel (cs35l41.c, boot-arg amp_fw=1), which then allows Android's gain
 for f in cs35l41-dsp1-spk-prot.wmfw cs35l41-dsp1-spk-prot.bin R-cs35l41-dsp1-spk-prot.bin; do
