@@ -14,7 +14,7 @@
 
 	// The panel: qcom,mdss_dsi_sofef01_sdc_1080p_cmd ("sofef01 cmd mode dsi sdc panel")
 	screen {
-		statusbar-leading-shift = <0>;  // as without this section
+		statusbar-leading-shift = <20>; // points the clock moves right, past the front camera's hole at the top left
 		flip-region = <0x1700000>;      // Android's cont_splash_region at 0x9c000000 (sdmmagpie.dtsi): 23 MiB, two frames
 	};
 
