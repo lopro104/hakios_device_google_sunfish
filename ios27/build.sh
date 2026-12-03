@@ -79,6 +79,8 @@ dsuboot)
 		mkdir -p dsuboot-tree/flash dsuboot-tree/dev dsuboot-tree/fw dsuboot-tree/sensors-fw
 		# GPU, Bluetooth and audio DSP firmware: read raw by the kernel from the RAM disk's fw/
 		cp "$FIRMWARE"/image/* dsuboot-tree/fw/
+		# the video test clip, for user space too (hakios-vttest): it sees the firmware container on /hakios/fw
+		[ -f "$FIRMWARE/image/venus-test.h264" ] && mkdir -p dsuboot-tree/share && cp "$FIRMWARE/image/venus-test.h264" dsuboot-tree/share/
 		# the sensors DSP's configuration and the SoC's ids (not in fw/: the firmware container is mounted over it)
 		cp -r "$FIRMWARE/sensors-fw/sensors" "$FIRMWARE/sensors-fw/soc0" dsuboot-tree/sensors-fw/
 		python3 "$HAKIOS/tools/apfs/mkapfs.py" -o dsuboot.apfs hakios=dsuboot-tree | tail -1
