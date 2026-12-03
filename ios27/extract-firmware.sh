@@ -68,6 +68,11 @@ else
 fi
 for f in $IMAGE_FILES; do cp "$vendor_root/firmware/$f" "$tmp/image/$f"; done
 cp "$vendor_root"/firmware/adsp.* "$tmp/image/"
+# the speaker amplifiers' protection firmware and the tuning of each (R- the bottom one): loaded into the amplifiers
+# by the kernel (cs35l41.c, boot-arg amp_fw=1), which then allows Android's gain
+for f in cs35l41-dsp1-spk-prot.wmfw cs35l41-dsp1-spk-prot.bin R-cs35l41-dsp1-spk-prot.bin; do
+	cp "$vendor_root/firmware/$f" "$tmp/image/$f"
+done
 cp -a "$vendor_root/etc/sensors" "$tmp/sensors-fw/sensors"
 cp "$vendor_root/firmware/wlanmdsp.mbn" "$tmp/container/tftp/wlanmdsp.mbn"
 cp "$vendor_root/firmware/bdwlan-sunfish.bin" "$tmp/container/wlan/bdwlan-sunfish.bin"

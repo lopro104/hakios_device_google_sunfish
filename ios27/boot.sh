@@ -34,7 +34,7 @@ panel_autorefresh=1 panel_sleep=1 backlight=2 touchscreen=1 touch_delay=3 button
 gpu=1 metal=1 metal_gmem_binning=1
 pm6150_battery=1 torch=3 haptic=5
 mpss=1 wlanprobe=8 mpss_no_shutdown=1 bt=2
-adsp=9 adsp_delay=40 fastrpc=1 sensors=0 sns=2"
+adsp=9 adsp_delay=40 amp_fw=1 fastrpc=1 sensors=0 sns=2"
 ARGS=$(echo $ARGS)
 for e in ${1:-}; do ARGS=$(echo " $ARGS " | sed "s/ ${e%%=*}=[^ ]*//"); done
 # PRINT_ARGS=1: only print them (ios27/windows-kit.sh)
