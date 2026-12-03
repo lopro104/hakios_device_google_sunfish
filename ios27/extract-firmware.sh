@@ -41,7 +41,8 @@ done
 [ -n "$vendor" ] && [ -z "$modem" ] && { echo "extract-firmware.sh: --vendor needs --modem modem.img too" >&2; exit 2; }
 
 IMAGE_FILES="a615_zap.mdt a615_zap.b00 a615_zap.b01 a615_zap.b02 a618_gmu.bin a630_sqe.fw crbtfw21.tlv crnv21.bin"
-SOC0_FILES="family hw_platform machine platform_subtype platform_subtype_id platform_version raw_id raw_version revision soc_id vendor"
+# (g_*: Google's own soc0 files; the sensor registry picks the light sensor's and compass's configuration by g_platform_version)
+SOC0_FILES="family hw_platform machine platform_subtype platform_subtype_id platform_version raw_id raw_version revision soc_id vendor g_hw_platform g_platform_subtype_id g_platform_version"
 RMTFS="modemst1 modemst2 fsg fsc"
 
 adb_ok() { adb get-state 2>/dev/null | grep -q device; }
