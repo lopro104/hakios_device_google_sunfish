@@ -26,6 +26,7 @@
 		max = <1023>;
 		bytes = <2>;
 		byte-order = "msb-first";   // high byte first: the 16.5 port's cmdbright, which ran on this panel
+		als-gain = <300>;           // percent of the light sensor's lux: it reads the room through the glass and the camera hole
 	};
 
 	// The SoC's temperature sensors (soc.dtsi thermal { tsens }), read every second; thermal=1 (the default) only logs the
