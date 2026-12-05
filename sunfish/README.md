@@ -22,6 +22,8 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | Sound | The speaker through the audio DSP (`adsp=9`): ringtones, clicks, video, music; both amplifiers run Cirrus's protection firmware (`amp_fw=1`) at the stock gain (the per-phone calibration from persist is not read yet). The microphone records in the kernel but is not connected to iOS yet. |
 | Sensors | Accelerometer, gyroscope, light sensor (`fastrpc=1 sns=2`): auto-rotate, auto-brightness. |
 | Flashlight, vibration | `torch=3`, `haptic=5`. |
+| Video decoding | H.264 in hardware (Venus, `venus=7`) for VideoToolbox (YouTube plays through it). Frames are decoded straight into iOS's own buffers (no copy); `hakios_vzc=0` copies instead, `hakios_vdec=0` uses the software decoder. HEVC not yet. |
+| Apple ID | The phone activates itself (hactivation, `STOREFRONT=1`); sign-in reaches Apple and stops at device attestation (anisette). |
 | Not yet | Cellular, camera, the microphone in iOS, the 3.5 mm jack, booting without the PC. |
 
 ## How it was made
