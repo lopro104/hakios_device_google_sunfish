@@ -106,6 +106,7 @@
 		power = "pulses";
 		nvm-baud-byte = <2>;
 		speed-index = <14>;           // 3 Mbaud (the 16.5 port's speed; A2DP needs it)
+		interrupt = <604>;            // sm7150.dtsi uart3 (serial@88c000): GIC_SPI 604, level
 		rampatch = "crbtfw21.tlv";
 		nvm = "crnv21.bin";
 	};
