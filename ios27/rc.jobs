@@ -5,8 +5,11 @@
 #   hakios-fastrpc   the sensors DSP's file server (boot-arg fastrpc=1; files from ios27/firmware/sensors-fw)
 #   hakios-sensors   accelerometer, gyroscope and light sensor into iOS (sns=2): rotation, auto-brightness
 #   hakios-drop      files from the computer into Files' "On My iPhone"
+#   hakios-lsapps    the applications in /private/var/jb/Applications (sideloaded) registered with LaunchServices,
+#                    which forgets them at every boot
 /hakios/bin/trail 60 &
 /hakios/bin/hakios-fastrpc 0 &
 /hakios/bin/hakios-sensors --hakios-orient --sns-delay 20 &
 /hakios/bin/hakios-drop &
+/hakios/bin/hakios-lsapps &
 /hakios/bin/net_test wifi
