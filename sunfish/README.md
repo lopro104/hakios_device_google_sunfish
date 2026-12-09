@@ -13,6 +13,8 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | System | In the phone's own 20 GiB `darwin` partition (`root_darwin=1`): the iOS system image, then the firmware container (modem, Wi-Fi). |
 | Data | `/private/var` on the flash, in `darwin` from 8 GiB on: an HFS Plus volume (`var_hfs=`) or the APFS volume the first boot makes (`var_apfs=1`). |
 | CPU | 8 cores, `bootcpu=7`, OSM frequency scaling (`cpufreq=1`), temperature limit (`thermal=2`). |
+| Power at rest | Idle cores can power down (`cpuidle=0x7e`, PSCI CPU_SUSPEND; off by default). Touch, haptics, Bluetooth, the modem link, the audio DSP and Wi-Fi wait on their interrupts instead of polling: the idle home screen settles at ~53 C (was 60-62 C). `wakewho=1` and `kern.hakios.wakewho` show what still wakes the cores. |
+| Apps | Decrypted `.app`s copied into `/private/var/jb/Applications` show among the system's own; the boot job `hakios-lsapps` registers them again at each boot. |
 | Display | Command-mode panel (`panel_autorefresh=1`); brightness slider and auto-brightness (`backlight=2`, light sensor). |
 | Touch, buttons | FTM5 touch screen, power and volume keys. |
 | Battery | Level and charging from the PM6150 (`pm6150_battery=1`), corrected toward the cell's voltage. |
