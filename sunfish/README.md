@@ -11,21 +11,22 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | --- | --- |
 | Boot | From RAM: `fastboot boot` of U-Boot + the HakiOS loader, nothing flashed. Lock screen about 90 s after the kernel starts. |
 | System | In the phone's own 20 GiB `darwin` partition (`root_darwin=1`): the iOS system image, then the firmware container (modem, Wi-Fi). |
-| Data | `/private/var` on the flash, in `darwin` from 8 GiB on: an HFS Plus volume (`var_hfs=`) or the APFS volume the first boot makes (`var_apfs=1`). |
+| Data | `/private/var` on the flash, in `darwin` from 8 GiB on: an HFS Plus volume (`var_hfs=`) or the APFS volume the first boot makes (`var_apfs=1`). APFS keeps what is written across a sudden reset (a file's data is pushed before its size is committed), and gives the volume's real UUID and creation date. |
 | CPU | 8 cores, `bootcpu=7`, OSM frequency scaling (`cpufreq=1`), temperature limit (`thermal=2`). |
 | Power at rest | Idle cores can power down (`cpuidle=0x7e`, PSCI CPU_SUSPEND; off by default). Touch, haptics, Bluetooth, the modem link, the audio DSP and Wi-Fi wait on their interrupts instead of polling: the idle home screen settles at ~53 C (was 60-62 C). `wakewho=1` and `kern.hakios.wakewho` show what still wakes the cores. |
 | Display | Command-mode panel (`panel_autorefresh=1`); brightness slider and auto-brightness (`backlight=2`, light sensor). |
 | Touch, buttons | FTM5 touch screen, power and volume keys. |
 | Battery | Level and charging from the PM6150 (`pm6150_battery=1`), corrected toward the cell's voltage. |
-| GPU | Adreno 618 with the Metal plug-in built for it (`HAKIOS_METAL_CHIP=618`): Liquid Glass, blur, wallpapers. ~49 frames/s swiping the home screen. |
+| GPU | Adreno 618 with the Metal plug-in built for it (`HAKIOS_METAL_CHIP=618`): Liquid Glass, blur, wallpapers. ~49 frames/s swiping the home screen. Every process gets Metal except `cameracaptured` and Spotlight (`metal_off=`/`metal_all=` change that): Maps renders, Notes draws. OpenGL ES contexts work; GL shaders do not compile yet. |
 | Wi-Fi | Scan, WPA2 join from Settings, DHCP, Safari, SSH (`mpss=1 wlanprobe=8`). |
 | Bluetooth | WCN3990 over the UART (`bt=2`): on/off in Settings and Control Center, pairing, audio to Bluetooth headphones and speakers. |
 | Sound | The speaker through the audio DSP (`adsp=9`): ringtones, clicks, video, music; both amplifiers run Cirrus's protection firmware (`amp_fw=1`) at the stock gain (the per-phone calibration from persist is not read yet). The microphone records in the kernel but is not connected to iOS yet. |
 | Sensors | Accelerometer, gyroscope, light sensor (`fastrpc=1 sns=2`): auto-rotate, auto-brightness. |
 | Flashlight, vibration | `torch=3`, `haptic=5`. |
 | Video decoding | H.264 in hardware (Venus, `venus=7`) for VideoToolbox (YouTube plays through it). Frames are decoded straight into iOS's own buffers (no copy); `hakios_vzc=0` copies instead, `hakios_vdec=0` uses the software decoder. HEVC not yet. |
+| Apps | Decrypted, re-signed apps go in `/private/var/jb/Applications` (shown inside `/Applications`) and are registered at every boot by `hakios-lsapps`: LaunchServices still forgets them at each boot (being found out). Spotify, YouTube and others run. |
 | Apple ID | The phone activates itself (hactivation, `STOREFRONT=1`); sign-in reaches Apple and stops at device attestation (anisette). |
-| Not yet | Cellular, camera, the microphone in iOS, the 3.5 mm jack, booting without the PC. |
+| Not yet | Cellular, camera, the microphone in iOS, Siri (its circle shows, it does not answer), the 3.5 mm jack, booting without the PC. |
 
 ## How it was made
 
