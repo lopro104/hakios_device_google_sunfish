@@ -10,5 +10,5 @@
 /hakios/bin/hakios-fastrpc 0 &
 /hakios/bin/hakios-sensors --hakios-orient --sns-delay 20 &
 /hakios/bin/hakios-drop &
-/hakios/bin/hakios-lsapps &
+/hakios/bin/hakios-lsapps --boot &
 /hakios/bin/net_test wifi
