@@ -24,7 +24,7 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | Sensors | Accelerometer, gyroscope, light sensor (`fastrpc=1 sns=2`): auto-rotate, auto-brightness. |
 | Flashlight, vibration | `torch=3`, `haptic=5`. |
 | Video decoding | H.264 in hardware (Venus, `venus=7`) for VideoToolbox (YouTube plays through it). Frames are decoded straight into iOS's own buffers (no copy); `hakios_vzc=0` copies instead, `hakios_vdec=0` uses the software decoder. HEVC not yet. |
-| Apps | Decrypted, re-signed apps go in `/private/var/jb/Applications` (shown inside `/Applications`) and are registered at every boot by `hakios-lsapps`: LaunchServices still forgets them at each boot (being found out). Spotify, YouTube and others run. |
+| Apps | Decrypted apps install as user apps through installd: `ios27/install-ipa.sh APP.ipa PHONE` signs the bundle ad hoc and installs it into its own container, and it stays after a reboot. Apps in `/private/var/jb/Applications` (shown inside `/Applications`) are re-registered at every boot by `hakios-lsapps`, since LaunchServices drops them at each boot (`lsapps=0` skips that). Spotify, YouTube and others run. |
 | Apple ID | The phone activates itself (hactivation, `STOREFRONT=1`); sign-in reaches Apple and stops at device attestation (anisette). |
 | Not yet | Cellular, camera, the microphone in iOS, Siri (its circle shows, it does not answer), the 3.5 mm jack, booting without the PC. |
 
