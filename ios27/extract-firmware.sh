@@ -13,7 +13,7 @@
 #                                                 factory image) instead of the phone's boot partition
 #
 # What it makes:
-#   firmware/image/       GPU (a615_zap.*, a618_gmu.bin, a630_sqe.fw), Bluetooth (crbtfw21.tlv, crnv21.bin) and the
+#   firmware/image/       GPU (a615_zap.*, a618_gmu.bin, a630_sqe.fw), the IPA (ipa_fws.*), Bluetooth (crbtfw21.tlv, crnv21.bin) and the
 #                         audio DSP (adsp.mdt, adsp.bNN), the video engine (venus.mdt, venus.bNN): copied into the
 #                         boot image's fw/
 #   firmware/sensors-fw/  sensors/ (Android's /vendor/etc/sensors) and soc0/ (this phone's /sys/devices/soc0, without
@@ -41,7 +41,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$vendor" ] && [ -z "$modem" ] && { echo "extract-firmware.sh: --vendor needs --modem modem.img too" >&2; exit 2; }
 
-IMAGE_FILES="a615_zap.mdt a615_zap.b00 a615_zap.b01 a615_zap.b02 a618_gmu.bin a630_sqe.fw crbtfw21.tlv crnv21.bin"
+IMAGE_FILES="a615_zap.mdt a615_zap.b00 a615_zap.b01 a615_zap.b02 a618_gmu.bin a630_sqe.fw crbtfw21.tlv crnv21.bin ipa_fws.mdt ipa_fws.b00 ipa_fws.b01 ipa_fws.b02 ipa_fws.b03 ipa_fws.b04"
 # (g_*: Google's own soc0 files; the sensor registry picks the light sensor's and compass's configuration by g_platform_version)
 SOC0_FILES="family hw_platform machine platform_subtype platform_subtype_id platform_version raw_id raw_version revision soc_id vendor g_hw_platform g_platform_subtype_id g_platform_version"
 RMTFS="modemst1 modemst2 fsg fsc"
