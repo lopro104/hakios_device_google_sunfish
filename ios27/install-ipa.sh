@@ -15,7 +15,8 @@
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 IPA=${1:?usage: ios27/install-ipa.sh APP.ipa [PHONE]}
-PHONE=${2:-${PHONE:?the phone address: ios27/install-ipa.sh APP.ipa ADDRESS (or PHONE=)}}
+PHONE=${2:-${PHONE:-}}
+[ -n "$PHONE" ] || [ -n "${SIGN_ONLY:-}" ] || { echo "install-ipa.sh: the phone address: ios27/install-ipa.sh APP.ipa ADDRESS (or PHONE=)" >&2; exit 1; }
 LDID=${LDID:-$(command -v ldid || true)}
 [ -x "$LDID" ] || { . "$HAKIOS/darwin/userland/env.sh"; }
 command -v rcodesign >/dev/null || { echo "install-ipa.sh: rcodesign is needed" >&2; exit 1; }
@@ -38,12 +39,26 @@ if info.pop('UISupportedDevices', None) is not None:
 print(info['CFBundleExecutable'])
 EOF
 )
+# Each bundle with code is signed on its own, innermost first, with its own entitlements and the app's team, then the
+# app itself (rcodesign carries neither the team nor entitlements into nested bundles, and an extension is a process
+# of its own). The team goes into the signature as the App Store's did: the kernel takes an ad hoc binary WITH a team
+# for a third-party one, without for a platform binary (as Apple's are), and an app run as a platform binary is
+# killed the first time it sets an exception port (crash reporters do). Bundles without code (resources) are left be.
+exe_of() {
+	python3 -I - "$1" <<'EOF'
+import plistlib, sys, os
+for p in ('Info.plist', 'Contents/Info.plist'):
+    try:
+        info = plistlib.load(open(os.path.join(sys.argv[1], p), 'rb'))
+    except Exception:
+        continue
+    e = info.get('CFBundleExecutable')
+    if e and os.path.isfile(os.path.join(sys.argv[1], e)):
+        print(e)
+    break
+EOF
+}
 "$LDID" -e "$app/$exe" > "$work/entitlements.plist" 2>/dev/null || true
-sign=(rcodesign sign)
-grep -q '<dict' "$work/entitlements.plist" && sign+=(-e "$work/entitlements.plist")
-# The app's team goes into the signature as its own did: the kernel takes an ad hoc binary WITH a team for a
-# third-party one, without for a platform binary (as Apple's are), and an app run as a platform binary is
-# killed the first time it sets an exception port (crash reporters do).
 team=$(python3 -I - "$work/entitlements.plist" <<'EOF'
 import plistlib, sys
 try:
@@ -54,10 +69,30 @@ t = e.get('com.apple.developer.team-identifier') or e.get('application-identifie
 print(t or 'HAKIOSAPPS')
 EOF
 )
-sign+=(--team-name "$team")
-"${sign[@]}" "$app" > "$work/sign.log" 2>&1 || { cat "$work/sign.log" >&2; exit 1; }
+sign_bundle() {
+	local dir=$1 x ents=$work/ents.$RANDOM.plist
+	x=$(exe_of "$dir")
+	[ -n "$x" ] || return 0
+	local sign=(rcodesign sign --exclude '**' --team-name "$team")
+	"$LDID" -e "$dir/$x" > "$ents" 2>/dev/null || true
+	grep -q '<dict' "$ents" && sign+=(-e "$ents")
+	"${sign[@]}" "$dir" >> "$work/sign.log" 2>&1 || { cat "$work/sign.log" >&2; exit 1; }
+}
+while IFS= read -r b; do
+	sign_bundle "$b"
+done < <(find "$app" -mindepth 1 -type d \( -name '*.appex' -o -name '*.framework' -o -name '*.app' -o -name '*.xpc' -o -name '*.bundle' \) |
+    awk -F/ '{ print NF "\t" $0 }' | sort -rn | cut -f2-)
+sign_bundle "$app"
+if [ -n "${SIGN_ONLY:-}" ]; then          # (SIGN_ONLY=DIR: the signed bundle goes there, not to the phone)
+	cp -a "$app" "$SIGN_ONLY/" && echo "install-ipa.sh: $SIGN_ONLY/$name" && exit 0
+fi
 echo "install-ipa.sh: $name signed; to the phone ($(du -sh "$app" | cut -f1))"
 # (staged under its own name -- installd keeps the bundle's directory name -- and taken, not copied, by installd)
 stage="/private/var/tmp/$name"
+# (scp -r onto an existing directory would put the bundle inside it: an interrupted run leaves one)
+if ssh "${SSHOPT[@]}" "root@$PHONE" "[ -e '$stage' ]" </dev/null; then
+	echo "install-ipa.sh: $stage is already on the phone (an interrupted run?): move it away first" >&2
+	exit 1
+fi
 scp -O -q -r -p "${SSHOPT[@]}" "$app" "root@$PHONE:'$stage'" </dev/null
 ssh "${SSHOPT[@]}" "root@$PHONE" "/hakios/bin/hakios-install install '$stage'" </dev/null
