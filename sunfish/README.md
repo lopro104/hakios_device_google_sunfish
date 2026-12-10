@@ -26,7 +26,8 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | Video decoding | H.264 in hardware (Venus, `venus=7`) for VideoToolbox (YouTube plays through it). Frames are decoded straight into iOS's own buffers (no copy); `hakios_vzc=0` copies instead, `hakios_vdec=0` uses the software decoder. HEVC not yet. |
 | Apps | Decrypted apps install as user apps through installd: `ios27/install-ipa.sh APP.ipa PHONE` signs the bundle ad hoc and installs it into its own container, and it stays after a reboot. Apps in `/private/var/jb/Applications` (shown inside `/Applications`) are re-registered at every boot by `hakios-lsapps`, since LaunchServices drops them at each boot (`lsapps=0` skips that). Spotify, YouTube and others run. |
 | Apple ID | The phone activates itself (hactivation, `STOREFRONT=1`); sign-in reaches Apple and stops at device attestation (anisette). |
-| Not yet | Cellular, camera, the microphone in iOS, Siri (its circle shows, it does not answer), the 3.5 mm jack, booting without the PC. |
+| Cellular (in progress) | With `baseband=1` iOS's own baseband manager boots the modem through the Qualcomm bridge (the iPhone 12's Mav20 firmware bundle, which you extract from its IPSW yourself) and CommCenter's QMI clients talk to the modem. Not yet: SIM, registration, mobile data. |
+| Not yet | Camera, the microphone in iOS, Siri (its circle shows, it does not answer), the 3.5 mm jack, booting without the PC. |
 
 ## How it was made
 
