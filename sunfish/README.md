@@ -28,7 +28,8 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | Apple ID | The phone activates itself (hactivation, `STOREFRONT=1`); sign-in reaches Apple and stops at device attestation (anisette). |
 | Cellular (in progress) | With `baseband=1` iOS's own baseband manager boots the modem through the Qualcomm bridge (the iPhone 12's Mav20 firmware bundle, which you extract from its IPSW yourself) and CommCenter's QMI clients talk to the modem; the baseband stays up (ABM's many QMI clients share the modem's few). Not yet: SIM, registration, mobile data. |
 | Camera (in progress) | Both cameras (IMX363 back, IMX355 front) stream into `/dev/hakios-camera` (`cam=5`, powered only while used), and iOS's camera daemon finds four cameras. Photos in Camera.app not yet checked on iOS 27. |
-| Not yet | The microphone in iOS, Siri (its circle shows, it does not answer), the 3.5 mm jack, booting without the PC. |
+| Microphone | Apps record through iOS's own audio stack (AVAudioRecorder, tested with the permission granted; the permission prompt not yet seen). |
+| Not yet | Siri (its circle shows, it does not answer), the 3.5 mm jack, booting without the PC. |
 
 ## How it was made
 
