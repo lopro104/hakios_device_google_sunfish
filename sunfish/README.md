@@ -17,7 +17,7 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | Display | Command-mode panel (`panel_autorefresh=1`); brightness slider and auto-brightness (`backlight=2`, light sensor). |
 | Touch, buttons | FTM5 touch screen, power and volume keys. |
 | Battery | Level and charging from the PM6150 (`pm6150_battery=1`), corrected toward the cell's voltage. |
-| GPU | Adreno 618 with the Metal plug-in built for it (`HAKIOS_METAL_CHIP=618`): Liquid Glass, blur, wallpapers. ~49 frames/s swiping the home screen. Every process gets Metal except `cameracaptured` and Spotlight (`metal_off=`/`metal_all=` change that): Maps renders, Notes draws. OpenGL ES contexts work; GL shaders do not compile yet. |
+| GPU | Adreno 618 with the Metal plug-in built for it (`HAKIOS_METAL_CHIP=618`): Liquid Glass, blur, wallpapers. ~49 frames/s swiping the home screen. Every process gets Metal except Spotlight (`metal_off=`/`metal_all=` change that): Maps renders, Notes draws. OpenGL ES contexts work; GL shaders do not compile yet. |
 | Wi-Fi | Scan, WPA2 join from Settings, DHCP, Safari, SSH (`mpss=1 wlanprobe=8`). |
 | Bluetooth | WCN3990 over the UART (`bt=2`): on/off in Settings and Control Center, pairing, audio to Bluetooth headphones and speakers. |
 | Sound | The speaker through the audio DSP (`adsp=9`): ringtones, clicks, video, music; both amplifiers run Cirrus's protection firmware (`amp_fw=1`) at the stock gain (the per-phone calibration from persist is not read yet). The microphone records in the kernel but is not connected to iOS yet. |
@@ -27,7 +27,7 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | Apps | Decrypted apps install as user apps through installd: `ios27/install-ipa.sh APP.ipa PHONE` signs the bundle ad hoc and installs it into its own container, and it stays after a reboot. Apps in `/private/var/jb/Applications` (shown inside `/Applications`) are re-registered at every boot by `hakios-lsapps`, since LaunchServices drops them at each boot (`lsapps=0` skips that). Spotify, YouTube and others run. |
 | Apple ID | The phone activates itself (hactivation, `STOREFRONT=1`); sign-in reaches Apple and stops at device attestation (anisette). |
 | Cellular (in progress) | With `baseband=1` iOS's own baseband manager boots the modem through the Qualcomm bridge (the iPhone 12's Mav20 firmware bundle, which you extract from its IPSW yourself) and CommCenter's QMI clients talk to the modem; the baseband stays up (ABM's many QMI clients share the modem's few). Not yet: SIM, registration, mobile data. |
-| Camera (in progress) | Both cameras (IMX363 back, IMX355 front) stream into `/dev/hakios-camera` (`cam=5`, powered only while used), and iOS's camera daemon finds four cameras; apps see both, with the usual video presets (640x480 up to 1080p60). Photos in Camera.app not yet checked on iOS 27. |
+| Camera (in progress) | Both cameras (IMX363 back, IMX355 front) stream into `/dev/hakios-camera` (`cam=5`, powered only while used), and apps see both, with the usual video presets (640x480 up to 1080p60). Camera.app shows a live preview, offering only the cameras the phone has (no 0.5x). Not yet checked: the preview's shape, the front camera's orientation, photos landing in Photos, and the colours. |
 | Microphone | Apps record through iOS's own audio stack (AVAudioRecorder, tested with the permission granted; the permission prompt not yet seen). |
 | Not yet | Siri (its circle shows, it does not answer), the 3.5 mm jack, booting without the PC. |
 
