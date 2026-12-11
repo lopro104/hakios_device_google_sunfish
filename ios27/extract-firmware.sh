@@ -83,11 +83,11 @@ cp -a "$vendor_root/etc/sensors" "$tmp/sensors-fw/sensors"
 # colour matrices and the white point from Google's own white balance tuning (camtuning.py --google)
 for sensor in imx363 imx355; do
 	tuned=$vendor_root/lib64/camera/com.google.tuned.s5_$sensor.bin
-	if [ -f "$tuned" ]; then
+	if [ -f "$tuned" ] && [ -f "$vendor_root/lib64/camera/com.google.ghawb.tuning.$sensor.so" ]; then
 		python3 -I "$HAKIOS/components/camera/tools/camtuning.py" "$tuned" "$tmp/image/camera-$sensor.isp" \
 			--google "$vendor_root/lib64/camera/com.google.ghawb.tuning.$sensor.so" >/dev/null
 	else
-		echo "extract-firmware.sh: no $tuned: the $sensor's pictures without colour tuning" >&2
+		echo "extract-firmware.sh: no $tuned or Google's ghawb tuning beside it: the $sensor's pictures without colour tuning" >&2
 	fi
 done
 cp "$vendor_root/firmware/wlanmdsp.mbn" "$tmp/container/tftp/wlanmdsp.mbn"

@@ -84,7 +84,8 @@ dsuboot)
 		# the video test clip, for user space too (hakios-vttest): it sees the firmware container on /hakios/fw
 		mkdir -p dsuboot-tree/share && cp "$FIRMWARE"/image/venus-test*.h264 dsuboot-tree/share/ 2>/dev/null || true
 		# the cameras' colour tuning (extract-firmware.sh): in share/ too, for cameracaptured sees the container on /hakios/fw
-		cp "$FIRMWARE"/image/camera-*.isp dsuboot-tree/share/ 2>/dev/null || true
+		cp "$FIRMWARE"/image/camera-*.isp dsuboot-tree/share/ 2>/dev/null ||
+			echo "build.sh: no $FIRMWARE/image/camera-*.isp (extract-firmware.sh makes them): pictures without colour tuning" >&2
 		# the sensors DSP's configuration and the SoC's ids (not in fw/: the firmware container is mounted over it)
 		cp -r "$FIRMWARE/sensors-fw/sensors" "$FIRMWARE/sensors-fw/soc0" dsuboot-tree/sensors-fw/
 		python3 "$HAKIOS/tools/apfs/mkapfs.py" -o dsuboot.apfs hakios=dsuboot-tree | tail -1
