@@ -28,6 +28,7 @@
 # Needs: adb, and for rmtfs root in Android (KernelSU/Magisk: `su` for the shell). mtools for --modem.
 set -e -o pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/env.sh"   # (HAKIOS: camtuning.py)
 out=$here/firmware
 vendor= modem= boot=
 while [ $# -gt 0 ]; do
@@ -58,7 +59,7 @@ mkdir -p "$tmp/image" "$tmp/sensors-fw/soc0" "$tmp/container/modem" "$tmp/contai
 # /vendor/firmware, so they are packed into one archive under su, pulled, and the archive removed again.
 if [ -z "$vendor" ]; then
 	stage=/data/local/tmp/hakios-vendor.tar
-	adb shell "su -c 'cd / && tar -cf $stage vendor/firmware vendor/etc/sensors vendor/firmware_mnt/image vendor/rfs/msm/mpss/readonly/vendor/mbn 2>/dev/null; chmod 644 $stage'" >/dev/null 2>&1 || true
+	adb shell "su -c 'cd / && tar -cf $stage vendor/firmware vendor/etc/sensors vendor/firmware_mnt/image vendor/rfs/msm/mpss/readonly/vendor/mbn vendor/lib64/camera/com.google.tuned.s5_imx363.bin vendor/lib64/camera/com.google.tuned.s5_imx355.bin vendor/lib64/camera/com.google.ghawb.tuning.imx363.so vendor/lib64/camera/com.google.ghawb.tuning.imx355.so 2>/dev/null; chmod 644 $stage'" >/dev/null 2>&1 || true
 	got=0; adb pull "$stage" "$tmp/vendor.tar" >/dev/null 2>&1 || got=1
 	adb shell "su -c 'rm -f $stage'" >/dev/null 2>&1 || true
 	[ $got -eq 0 ] || { echo "extract-firmware.sh: cannot read /vendor under su (root in Android is needed)" >&2; exit 1; }
@@ -77,6 +78,18 @@ for f in cs35l41-dsp1-spk-prot.wmfw cs35l41-dsp1-spk-prot.bin R-cs35l41-dsp1-spk
 	cp "$vendor_root/firmware/$f" "$tmp/image/$f"
 done
 cp -a "$vendor_root/etc/sensors" "$tmp/sensors-fw/sensors"
+# the cameras' colour tuning, made by camtuning.py: image/camera-<sensor>.isp, which the camera's processor in
+# cameracaptured reads (camera_device.c, load_tuning). The lens shading from the CamX (Chromatix) tuning file, the
+# colour matrices and the white point from Google's own white balance tuning (camtuning.py --google)
+for sensor in imx363 imx355; do
+	tuned=$vendor_root/lib64/camera/com.google.tuned.s5_$sensor.bin
+	if [ -f "$tuned" ]; then
+		python3 -I "$HAKIOS/components/camera/tools/camtuning.py" "$tuned" "$tmp/image/camera-$sensor.isp" \
+			--google "$vendor_root/lib64/camera/com.google.ghawb.tuning.$sensor.so" >/dev/null
+	else
+		echo "extract-firmware.sh: no $tuned: the $sensor's pictures without colour tuning" >&2
+	fi
+done
 cp "$vendor_root/firmware/wlanmdsp.mbn" "$tmp/container/tftp/wlanmdsp.mbn"
 # the modem's carrier configurations (MCFG: mcfg_hw/, mcfg_sw/ and their .dig lists), which it reads over TFTP as
 # /readonly/vendor/mbn/... (Android's /vendor/rfs/msm/mpss/readonly/vendor/mbn) and without which it stays offline
