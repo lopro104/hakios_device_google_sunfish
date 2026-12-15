@@ -102,3 +102,7 @@ Every phone driver of the common repository is left out to begin with: their add
 for. Put one back in `configs/sunfish.config` when it has been made to work here, and say so in `device.conf`.
 
 Check with `tools/hakios-device.py check sunfish`.
+
+## Licence
+
+MIT ([LICENSE](LICENSE)); the files that keep another licence are listed in [NOTICE](NOTICE).

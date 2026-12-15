@@ -1,0 +1,23 @@
+This repository is under the MIT License (LICENSE), except for the files and parts below, which keep the licence they came with.
+
+Apple Public Source License 2.0 (LICENSE.APSL), ported from HakiOS's kernel (https://github.com/oosexgang/hakios-xnu-kernel):
+  drivers/gpu/hakios.adreno_a618.c
+  drivers/gpu/hakios.rpmh_sm7150.c        the memory bandwidth vote
+
+GPL-2.0+ (the SPDX line in each file), for U-Boot:
+  u-boot/files/arch/arm/mach-snapdragon/board.c
+  u-boot/files/arch/arm/mach-snapdragon/of_fixup.c
+
+GPL-2.0, register tables generated from the sm7150-mainline Linux kernel (https://github.com/sm7150-mainline/linux):
+  drivers/camera/csiphy0_regs.h           camss-csiphy-3ph-1-0.c
+  drivers/camera/imx363_regs.h            drivers/media/i2c/imx363.c
+
+BSD-3-Clause (the SPDX line in each file), for U-Boot:
+  u-boot/files/drivers/spmi/spmi-msm.c
+  u-boot/files/dts/upstream/src/arm64/qcom/sm7150-google-sunfish.dts
+
+MIT, from other ports:
+  drivers/audio/hakios.cs35l41_sunfish.c  Yofuness/ios-sunfish, Copyright (c) 2026 dipa-studio and contributors (in the file)
+
+Apple's operating system, its firmware images (IPSW) and trademarks, and the phone's own firmware are not part of this
+repository and are not licensed by it: everyone takes them from their own copy and their own phone.
