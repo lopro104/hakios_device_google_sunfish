@@ -61,8 +61,9 @@ root)
 	[ "${SSH:-0}" = 1 ] && jobs=$HAKIOS/darwin/userland/rc.jobs.ssh
 	# RC_JOBS=FILE: another job list for this build (a test run from boot, say, when no network will come up)
 	[ -n "${RC_JOBS:-}" ] && jobs=$RC_JOBS
-	# the empty data volume (var_apfs=1) as big as this phone's window: darwin from ufs_var_first=2097152 on, 12 GiB
-	( cd "$HAKIOS" && . darwin/userland/env.sh && RC_JOBS=$jobs VAR_APFS_BLOCKS=3145723 bash darwin/userland/root26-darwin.sh )
+	# the empty data volume (var_apfs=1) as big as this phone's window: darwin from ufs_var_first on, less 3 blocks
+	read -r var_first darwin_blocks < <(darwin_layout) || die "no darwin.json: run ios27/storage.sh first"
+	( cd "$HAKIOS" && . darwin/userland/env.sh && RC_JOBS=$jobs VAR_APFS_BLOCKS=$((darwin_blocks - var_first - 3)) bash darwin/userland/root26-darwin.sh )
 	;;
 dsuboot)
 	# the RAM disk of a boot: the small image, stage0dsu as /sbin/launchd (it mounts the system from the darwin
@@ -109,7 +110,10 @@ darwin)
 	say "the darwin partition's image ($OUT/darwin27.img)"
 	[ -d "$FIRMWARE/container/rmtfs" ] || die "no $FIRMWARE/container: run ios27/extract-firmware.sh first"
 	python3 "$HAKIOS/tools/apfs/mkapfs.py" -o "$OUT/fw.apfs" fw="$FIRMWARE/container" | tail -1
-	cat "$IOS/system27-metal.apfs" "$OUT/fw.apfs" > "$OUT/darwin27.img"
+	# (the whole system image, when there is one: FULL=1; --reflink: no second copy of it on a disk that can share it)
+	sys=$IOS/system27-full.apfs; [ -f "$sys" ] || sys=$IOS/system27-metal.apfs
+	echo "system image: $sys"
+	cp --reflink=auto "$sys" "$OUT/darwin27.img" && cat "$OUT/fw.apfs" >> "$OUT/darwin27.img"
 	chmod 600 "$OUT/fw.apfs" "$OUT/darwin27.img"     # (this phone's radio data is in it: not to be shared)
 	ls -la "$OUT/darwin27.img"
 	;;

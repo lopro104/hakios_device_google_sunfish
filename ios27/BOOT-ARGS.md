@@ -26,7 +26,7 @@ That list is generated from the code, so it is always current; this page only ex
 | `ufs=2` | The kernel reads the phone's flash through the loader's storage service. |
 | `ufs_write=1` | Allow writes, and only inside the `darwin` partition, past the system image. Nothing else on the flash can be written. |
 | `root_darwin=1` | The iOS system image is the one in the `darwin` partition (not an Android DSU image). |
-| `ufs_var_first=2097152` | Where the data volume starts inside `darwin` (block 2097152 = 8 GiB in). |
+| `ufs_var_first=N` | The block of `darwin` where the data volume starts, from `darwin.json`: 4194304 (16 GiB in), or 2097152 (8 GiB in) when `darwin` is smaller than 40 GiB. |
 | `var_apfs=1` | `/private/var` (settings, apps' data) on an APFS volume that the first boot creates by itself. `DATA=apfs`, the default. |
 | `var_hfs=ufs_darwin_data` | `/private/var` on a journaled HFS Plus volume made beforehand instead. `DATA=hfs`. |
 | `var_apfs=over_hfs` | Once, to move from `DATA=hfs` to APFS: the APFS volume is made over the HFS Plus one, whose data is lost. `var_apfs=1` never writes over it. |

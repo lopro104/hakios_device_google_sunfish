@@ -18,7 +18,8 @@ for f in "$K" "$IOS/dsuboot.apfs" "$OUT/boot26.img"; do [ -f "$f" ] || { echo "b
 # this phone's made-up iPhone identity: one seed, kept in ~/.config/hakios/identity/sunfish (never in a repository);
 # without the same one every boot the phone is another iPhone each time and SpringBoard renders all its icons again
 IDENTITY=$(python3 "$HAKIOS/tools/identity.py" sunfish | head -1)
-# /private/var on the flash, in darwin from 8 GiB on (ufs_var_first): DATA=apfs (the default) an APFS volume the first
+read -r VAR_FIRST _ < <(darwin_layout) || { echo "boot.sh: no darwin.json: run ios27/storage.sh" >&2; exit 1; }
+# /private/var on the flash, in darwin from the data volume's block on (ufs_var_first): DATA=apfs (the default) an APFS volume the first
 # boot makes by itself (var_apfs=1); DATA=hfs a journaled HFS Plus volume made beforehand (var_hfs=, BUILDING.md); an
 # HFS Plus volume that is there is never written over by var_apfs
 case ${DATA:-apfs} in
@@ -28,7 +29,7 @@ hfs) DATA_ARG=var_hfs=ufs_darwin_data ;;
 esac
 
 ARGS="cpus=8 bootcpu=7 vtimer_intid=19 loader_return_after=0 launchd_unsecure_cache=1 $IDENTITY
-ufs=2 ufs_write=1 root_darwin=1 ufs_var_first=2097152 $DATA_ARG
+ufs=2 ufs_write=1 root_darwin=1 ufs_var_first=$VAR_FIRST $DATA_ARG
 cpufreq=1 thermal=2 ddr=0
 panel_autorefresh=1 panel_sleep=1 backlight=2 touchscreen=1 touch_delay=3 buttons=1
 gpu=1 metal=1 metal_gmem_binning=1

@@ -21,3 +21,9 @@ export XNU_SRC=${XNU_SRC:-$_top/xnu-12377-hakios}
 export FIRMWARE=${FIRMWARE:-$IOS27_DIR/firmware}
 export OUT=${OUT:-$IOS27_DIR/out}
 unset _top
+# where the data volume begins inside darwin, and darwin's size, in blocks of 4096: storage.sh's darwin.json
+darwin_layout() {
+	python3 -c 'import json, sys
+d = json.load(open(sys.argv[1]))
+print(d.get("data_first", 2097152), d["last"] - d["first"] + 1)' "$HAKIOS/firmware/sunfish/darwin.json"
+}
