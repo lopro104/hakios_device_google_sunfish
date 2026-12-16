@@ -7,6 +7,7 @@
 #   ios27/build.sh STEP...      some: board kernel loader userland root dsuboot system darwin bootimg
 #
 #   SSH=1        the job list with an SSH server (darwin/userland/ssh.sh; keys in ../ssh beside the kernel's repository)
+#   FULL=1       with SYSTEM=1: everything Apple's system has (10.8 GB with 27.3: needs a bigger system part than 8.4 GB)
 #   SYSTEM=1     make the iOS system image again even when $IOS/system27-metal.apfs is there (it takes a while)
 #
 # Paths: ios27/env.sh. What it makes: $IOS/dsuboot.apfs (the RAM disk boot.sh sends), $OUT/darwin27.img (what
@@ -98,7 +99,7 @@ system)
 	else
 		[ -d "$IOS/dyld-strip" ] || die "no $IOS/dyld-strip: BUILDING.md, \"The system image\" (pacstrip and fips26.py, once)"
 		( cd "$HAKIOS" && LAUNCHDAEMONS="$IOS/jobs26" WORK="$IOS/image-tree-prune" \
-			python3 darwin/tools/mkimage26.py --prune --metal "$IOS/system27-metal.apfs" )
+			python3 darwin/tools/mkimage26.py $([ "${FULL:-0}" = 1 ] && echo --full || echo --prune) --metal "$IOS/system27-metal.apfs" )
 	fi
 	;;
 darwin)
