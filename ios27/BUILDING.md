@@ -48,9 +48,7 @@ without pointer authentication and with the FIPS self-test's values for this bui
 cd ../../../hakios26
 cc -O2 -o arch/arm64/tools/pacstrip arch/arm64/tools/pacstrip.c -lcrypto
 arch/arm64/tools/pacstrip cache ../ios27/dyld-strip ../ios27/dyld/dyld_shared_cache_arm64e{,.[0-9]*}
-python3 darwin/tools/fips26.py ../ios27/dyld-strip \
-    AE2C707EB9149A03BA76C9B332CA5C2FBF758191271C221E28EACA40D8065C18 \
-    F0BBB5196E13FC74FEF80014965B915B0882AD557535BCAA07E34BA4959771D1
+python3 darwin/tools/fips26.py ../ios27/dyld-strip compute
 cd -
 ```
 
