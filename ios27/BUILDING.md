@@ -85,6 +85,21 @@ The first run takes a long time (the kernel, Mesa, and a 4.4 GB system image). I
 
 `ios27/build.sh kernel dsuboot` and so on runs single steps; `SSH=1` adds an SSH server (see the comments in `build.sh`).
 
+### Apple's baseband folder (mobile data)
+
+With `baseband=1` iOS looks for the baseband firmware of the iPhone it thinks it is, an iPhone 12's `Mav20`. It is never
+loaded into this phone's modem, but without it the phone searches for a network for ever. It is a zip inside the iPhone 12's
+IPSW of the same iOS version (27.2's also works with 27.3):
+
+```sh
+ipsw download ipsw --device iPhone13,2 --build 24B119 --pattern 'Mav20.*bbfw$'
+mkdir -p ios27/firmware/container/baseband/Mav20
+unzip Mav20-*.bbfw -d ios27/firmware/container/baseband/Mav20      # wherever ipsw put it; 16 files, 117 MB
+```
+
+`ios27/build.sh darwin` then takes it into the firmware container. (A copy in `/private/var/hakios/baseband/Mav20` on the data
+volume works too, but goes with it.)
+
 ## 7. The darwin partition
 
 iOS lives in a partition named `darwin` (20 GiB or more; we split the space with Android, 54.8 GiB each), cut off the end of `userdata`. **This erases Android's data** (userdata
