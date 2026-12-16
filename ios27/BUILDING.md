@@ -87,19 +87,20 @@ The first run takes a long time (the kernel, Mesa, and a 4.4 GB system image). I
 
 ## 7. The darwin partition
 
-iOS lives in a 20 GiB partition named `darwin`, cut off the end of `userdata`. **This erases Android's data** (userdata
+iOS lives in a partition named `darwin` (20 GiB or more; we split the space with Android, 54.8 GiB each), cut off the end of `userdata`. **This erases Android's data** (userdata
 must be formatted again afterwards) and a mistake here can leave the phone unbootable until reflashed with a factory
 image. There is no script for it: we did it once, by hand, and you should only do it if you know what a GPT is.
 
 What has to be true at the end:
 
-- LUN 0 (`/dev/block/sda`) has a partition named exactly `darwin`, 20 GiB (5,242,880 blocks of 4096), at the end of the
-  space `userdata` used to have; `userdata` is 20 GiB smaller.
+- LUN 0 (`/dev/block/sda`) has a partition named exactly `darwin` at the end of the space `userdata` used to have;
+  `userdata` is smaller by as much. From 40 GiB on, its first 16 GiB are the system's, enough for the whole system image
+  (`FULL=1`); a smaller one has 8 GiB for it, enough for the pruned image only. The data volume gets the rest.
 - Its type GUID is Apple's APFS one (`7C3457EF-0000-11AA-AA11-00306543ECAC`).
 - Nothing else moved: bootloaders, `modem`, `persist`, `modemst1/2`, `fsg` and everything before `userdata` untouched.
 
 One way is `sgdisk` from a recovery with root (back up the table first with `sgdisk --backup`, delete and re-create
-`userdata` with the same start and unique GUID but 20 GiB less, create `darwin` after it), then format `userdata` from
+`userdata` with the same start and unique GUID but a nearer end, create `darwin` after it), then format `userdata` from
 recovery. Then, back in Android:
 
 ```sh
@@ -118,6 +119,12 @@ HAKIOS_BOARD=sunfish python3 darwin/tools/darwin-write.py plan  ../hakios-u-boot
 HAKIOS_BOARD=sunfish DARWIN_WRITE=yes python3 darwin/tools/darwin-write.py write ../hakios-u-boot/devices/sunfish/ios27/out/darwin27.img 0
 cd -
 ```
+
+Without root in Android (a phone just wiped, say): the bootloader refuses to flash `darwin` and fastbootd cannot open it, but
+a recovery with "Enable ADB" (Advanced) gives a root shell after `adb root`. Check there that `by-name/darwin` has the size
+and start in `darwin.json`, then send the image with `adb shell -T "dd of=/dev/block/by-name/darwin bs=1048576
+conv=notrunc,fsync" < darwin27.img` and read it back with `sha256sum`. If the partition held something else before, boot once
+with `var_apfs=format`.
 
 Run it again whenever `ios27/build.sh` made a new `darwin27.img` (a new system image or new firmware).
 
