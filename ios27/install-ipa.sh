@@ -21,6 +21,7 @@ LDID=${LDID:-$(command -v ldid || true)}
 [ -x "$LDID" ] || { . "$HAKIOS/darwin/userland/env.sh"; }
 command -v rcodesign >/dev/null || { echo "install-ipa.sh: rcodesign is needed" >&2; exit 1; }
 SSHOPT=(-o ConnectTimeout=8 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
+[ -n "${SSH_PROXY:-}" ] && SSHOPT+=(-o "ProxyCommand=$SSH_PROXY")
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -96,3 +97,10 @@ if ssh "${SSHOPT[@]}" "root@$PHONE" "[ -e '$stage' ]" </dev/null; then
 fi
 scp -O -q -r -p "${SSHOPT[@]}" "$app" "root@$PHONE:'$stage'" </dev/null
 ssh "${SSHOPT[@]}" "root@$PHONE" "/hakios/bin/hakios-install install '$stage'" </dev/null
+# an application the image gives OpenGL ES (/hakios/etc/inject.conf names it for libhakios-eagl) gets the libraries
+# too when the data volume lacks them (wiped since): install-eagl.sh
+if ssh "${SSHOPT[@]}" "root@$PHONE" "grep -qE '^/private/var/hakios/eagl/libhakios-eagl.dylib (.* )?${exe// /%20}( |\$)' /hakios/etc/inject.conf &&
+	! [ -f /private/var/hakios/eagl/libOSMesa.8.dylib ]" </dev/null; then
+	echo "install-ipa.sh: $exe draws with OpenGL ES: its libraries to the phone too"
+	"$(dirname "${BASH_SOURCE[0]}")/install-eagl.sh" "$PHONE"
+fi
