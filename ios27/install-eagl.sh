@@ -1,8 +1,9 @@
 #!/bin/bash
 # ios27/install-eagl.sh [PHONE]: OpenGL ES for the applications that want it -- libhakios-eagl.dylib and Mesa's
-# libOSMesa.8.dylib (16 MB in all) into /private/var/hakios/eagl on the phone's data volume. The boot image's
-# /hakios/etc/inject.conf names the applications that get it (darwin/userland/root26-darwin.sh); the image itself has
-# no room for Mesa. Kept across boots; gone with a wiped data volume, as the applications are (install-ipa.sh runs
+# libOSMesa.8.dylib (16 MB in all) into /private/var/hakios/eagl on the phone's data volume. The boot image's small
+# libhakios-gles.dylib, in every installed application, loads them at its first OpenGL ES context
+# (darwin/userland/inject_gles.c); the image itself has no room for Mesa. A program named in
+# /private/var/hakios/eagl/off keeps Apple's OpenGL ES. Kept across boots; gone with a wiped data volume, as the applications are (install-ipa.sh runs
 # this again for one that wants it).
 #
 # Built by darwin/userland/eagl26.sh into $IOS/obj/eagl when not there yet (or REBUILD=1). PHONE as for install-ipa.sh.
@@ -30,5 +31,6 @@ for f in libOSMesa.8.dylib libhakios-eagl.dylib; do
 	scp -O -q -p "${SSHOPT[@]}" "$E/$f" "root@$PHONE:$DIR/$f.new" </dev/null
 	ssh "${SSHOPT[@]}" "root@$PHONE" "chmod 755 $DIR/$f.new && mv -f $DIR/$f.new $DIR/$f" </dev/null
 done
-echo "install-eagl.sh: $DIR on the phone; for: $(ssh "${SSHOPT[@]}" "root@$PHONE" \
-	"grep '^$DIR/libhakios-eagl.dylib ' /hakios/etc/inject.conf | cut -d' ' -f2- | sed 's/%20/ /g'" </dev/null)"
+echo "install-eagl.sh: $DIR on the phone, for every installed application that draws with OpenGL ES" \
+	"($(ssh "${SSHOPT[@]}" "root@$PHONE" "grep -c '^/hakios/lib/libhakios-gles.dylib ' /hakios/etc/inject.conf" </dev/null || true)" \
+	"image line for it; 0: an older image)"

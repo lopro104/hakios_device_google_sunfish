@@ -97,10 +97,10 @@ if ssh "${SSHOPT[@]}" "root@$PHONE" "[ -e '$stage' ]" </dev/null; then
 fi
 scp -O -q -r -p "${SSHOPT[@]}" "$app" "root@$PHONE:'$stage'" </dev/null
 ssh "${SSHOPT[@]}" "root@$PHONE" "/hakios/bin/hakios-install install '$stage'" </dev/null
-# an application the image gives OpenGL ES (/hakios/etc/inject.conf names it for libhakios-eagl) gets the libraries
-# too when the data volume lacks them (wiped since): install-eagl.sh
-if ssh "${SSHOPT[@]}" "root@$PHONE" "grep -qE '^/private/var/hakios/eagl/libhakios-eagl.dylib (.* )?${exe// /%20}( |\$)' /hakios/etc/inject.conf &&
-	! [ -f /private/var/hakios/eagl/libOSMesa.8.dylib ]" </dev/null; then
+# an application that draws with OpenGL ES (links OpenGLES.framework) gets Mesa's libraries too when the data volume
+# lacks them (wiped since): install-eagl.sh. (The image's libhakios-gles loads them into every installed application.)
+if grep -qa 'OpenGLES.framework/OpenGLES' "$app/$exe" &&
+	! ssh "${SSHOPT[@]}" "root@$PHONE" "[ -f /private/var/hakios/eagl/libOSMesa.8.dylib ]" </dev/null; then
 	echo "install-ipa.sh: $exe draws with OpenGL ES: its libraries to the phone too"
 	"$(dirname "${BASH_SOURCE[0]}")/install-eagl.sh" "$PHONE"
 fi
