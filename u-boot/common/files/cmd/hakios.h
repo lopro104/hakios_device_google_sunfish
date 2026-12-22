@@ -9,6 +9,9 @@ int hakios_slot(int argc, char *const argv[]);
 /* hakios sum PART [BLOCK COUNT]: the sha256 of a partition's blocks; 0 or a negative error */
 int hakios_sum(int argc, char *const argv[]);
 
+/* hakios recovery: Android's request for its recovery, into misc */
+int hakios_recovery(void);
+
 /* hakios reboot [bootloader]: restart into Android or ABL's fastboot, saying so; returns only on failure */
 int hakios_reboot(bool bootloader);
 

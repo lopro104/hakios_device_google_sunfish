@@ -354,6 +354,55 @@ int hakios_sum(int argc, char *const argv[])
 }
 
 /*
+ * hakios recovery: Android's own request for its recovery (AOSP's bootloader_message): "boot-recovery" in the first field
+ * of the misc partition, 32 bytes. ABL reads it at every start (the Pixel 4a, 2026-12-22: written there from Android, it
+ * started the recovery) and it outlasts the restart in which ABL changes the slot, as the PMIC's reason does not. Recovery
+ * takes it away. Nothing is written over another request, and nothing else in the partition changes.
+ */
+int hakios_recovery(void)
+{
+	static const char request[32] = "boot-recovery", none[32];
+	struct disk_partition info;
+	struct blk_desc *desc = NULL;
+	struct udevice *dev;
+	u8 *buf;
+	int ret = 0;
+
+	uclass_foreach_dev_probe(UCLASS_BLK, dev) {
+		struct blk_desc *d = dev_get_uclass_plat(dev);
+
+		part_init(d);
+		if (part_get_info_by_name(d, "misc", &info) >= 0) {
+			desc = d;
+			break;
+		}
+	}
+	if (!desc) {
+		printf("hakios: no partition misc\n");
+		return -ENODEV;
+	}
+	buf = memalign(ARCH_DMA_MINALIGN, info.blksz);
+	if (!buf)
+		return -ENOMEM;
+	if (blk_dread(desc, info.start, 1, buf) != 1) {
+		ret = -EIO;
+	} else if (!memcmp(buf, request, sizeof(request))) {
+		;			/* there already */
+	} else if (memcmp(buf, none, sizeof(none))) {
+		printf("hakios: misc holds another request: not touched\n");
+		ret = -EBUSY;
+	} else {
+		memcpy(buf, request, sizeof(request));
+		if (blk_dwrite(desc, info.start, 1, buf) != 1 || blk_dread(desc, info.start, 1, buf) != 1 ||
+		    memcmp(buf, request, sizeof(request)))
+			ret = -EIO;
+	}
+	free(buf);
+	printf("[oosexgang] hakios: recovery %s (%d)\n", ret ? "NOT asked for" : "asked for in misc", ret);
+	return ret;
+}
+
+/*
  * hakios reboot [bootloader]: restart the way Linux does on Qualcomm phones, saying why where ABL looks: the restart
  * reason in IMEM (0x146AA65C, downstream's qcom,msm-imem-restart_reason) and the reboot-mode cell of the PMK8350 (SDAM 2
  * + 0x48, bits 1..7, upstream's pmk8350.dtsi). U-Boot's own reset says nothing: a reason left there by an earlier

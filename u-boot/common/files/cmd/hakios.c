@@ -334,15 +334,17 @@ static int do_hakios_info(struct cmd_tbl *cmdtp, int flag, int argc, char *const
 
 /* the first word of the payload, which the loader overwrites when Darwin asked for Android at its restart (xnuloader/loader.c) */
 #define NEXT_BOOT_ANDROID	0x41444e52U
+#define NEXT_BOOT_RECOVERY	0x52454356U	/* ... for Android's recovery */
 
 static int do_hakios_next(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
 	void *p = map_sysmem(PAYLOAD_BASE, 4);
 	u32 v = readl(p);
 
-	if (v != NEXT_BOOT_ANDROID)
+	if (v != NEXT_BOOT_ANDROID && v != NEXT_BOOT_RECOVERY)
 		return CMD_RET_FAILURE;
 	writel(0, p);
+	env_set("hakios_recovery", v == NEXT_BOOT_RECOVERY ? "1" : "0");
 	env_set("stdout", "serial");
 	env_set("stderr", "serial");
 	printf("hakios: Darwin asked for Android\n");
@@ -352,6 +354,11 @@ static int do_hakios_next(struct cmd_tbl *cmdtp, int flag, int argc, char *const
 static int do_hakios_slot(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 {
 	return hakios_slot(argc, argv) ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
+}
+
+static int do_hakios_recovery(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
+{
+	return hakios_recovery() ? CMD_RET_FAILURE : CMD_RET_SUCCESS;
 }
 
 static int do_hakios_sum(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
@@ -373,6 +380,7 @@ static struct cmd_tbl cmd_hakios_sub[] = {
 	U_BOOT_CMD_MKENT(logo, 1, 0, do_hakios_logo, "", ""),
 	U_BOOT_CMD_MKENT(next, 1, 0, do_hakios_next, "", ""),
 	U_BOOT_CMD_MKENT(slot, 2, 0, do_hakios_slot, "", ""),
+	U_BOOT_CMD_MKENT(recovery, 1, 0, do_hakios_recovery, "", ""),
 	U_BOOT_CMD_MKENT(sum, 4, 0, do_hakios_sum, "", ""),
 	U_BOOT_CMD_MKENT(reboot, 2, 0, do_hakios_reboot, "", ""),
 };
@@ -398,7 +406,8 @@ U_BOOT_CMD(hakios, 5, 0, do_hakios,
 	"hakios logo - the built-in logo in the middle of a cleared screen\n"
 	"hakios slot [successful | unbootable] - Qualcomm's A/B slots: show them; mark the active one successful, or\n"
 	"    unbootable (ABL then makes the other one active itself, at the next start)\n"
-	"hakios next - succeeds (once) if Darwin asked for Android at its last restart\n"
+	"hakios next - succeeds (once) if Darwin asked for Android at its last restart (hakios_recovery=1: its recovery)\n"
+	"hakios recovery - Android's request for its recovery, into misc\n"
 	"hakios sum PART [BLOCK COUNT] - the sha256 of a partition's blocks (all of them by default)\n"
 	"hakios reboot [bootloader] - restart into Android, or into the phone's own fastboot (ABL)"
 );
