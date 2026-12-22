@@ -38,6 +38,8 @@
 		cpu-sensors = <0x7e 0x1e00>;
 		trip = <850>;
 		clear = <780>;
+		// (the battery's or quiet_therm, the warmer: Qualcomm's table for this phone has 50 and 54 C)
+		phone-trip = <500 450>;
 	};
 
 	// The flashlight, for the feature "torch-pm6150l": the PM6150L's flash LED module (qcom,qpnp-flash-led-v2 at
