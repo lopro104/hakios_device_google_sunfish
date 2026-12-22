@@ -10,6 +10,7 @@ the phone's flash. A reboot without the PC gives you Android again.
 > radio calibration and IMEI: keep it private.
 
 Tested on: Fedora 43 (x86-64), Pixel 4a running EvolutionX (Android 16, KernelSU), iOS 27.2 (24B119) for the iPhone 11.
+The phone now runs iOS 27.3 (24C65), built the same way from that IPSW; this guide's file names are still 27.2's.
 
 ## 1. What you need
 
