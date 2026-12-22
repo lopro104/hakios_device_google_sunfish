@@ -66,6 +66,8 @@ That list is generated from the code, so it is always current; this page only ex
 | `battery_limit_mv=3950` | Not on by default. Charges the battery to 3.95 V at most (any value from 3600 to 4450), for phones with the Lishen battery that can overheat: see [the battery](../README.md#the-battery-read-this-first). |
 | `torch=3` | The flashlight (Control Center's button). |
 | `haptic=5` | The vibration motor, for iOS's taps, vibrations and haptic feedback. |
+| `usb_device=2` | Not on by default. The phone shows itself to a computer on the cable as a USB device whose connections go to iOS's own servers, as an iPhone's do. |
+| `usb_id=VVVV:PPPP` | The USB IDs it gives (default `1209:0001`, a test ID that nothing recognises). Computers look for iPhones by Apple's (`05ac:12a8`): use those only for yourself, on your own phone, and don't share builds that have them. |
 
 ## Wi-Fi and Bluetooth
 

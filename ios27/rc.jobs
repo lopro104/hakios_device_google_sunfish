@@ -3,6 +3,7 @@
 # plus an SSH server, darwin/userland/ssh.sh, and the lock screen swiped away 100 s after boot).
 #   trail            the kernel's log saved to the data volume every 60 s (a freeze leaves its last minute)
 #   hakios-fastrpc   the sensors DSP's file server (boot-arg fastrpc=1; files from ios27/firmware/sensors-fw)
+#   hakios-usb       the phone as a USB device for a computer (usb_device=2; without it, it ends at once)
 #   hakios-sensors   accelerometer, gyroscope and light sensor into iOS (sns=2): rotation, auto-brightness
 #   hakios-drop      files from the computer into Files' "On My iPhone"
 #   hakios-lsapps    the apps in /private/var/jb/Applications registered again (LaunchServices drops them at every boot)
@@ -12,4 +13,5 @@
 /hakios/bin/hakios-drop &
 /hakios/bin/hakios-lsapps --boot &
 /hakios/bin/hakios-bootd &
+/hakios/bin/hakios-usb &
 /hakios/bin/net_test wifi
