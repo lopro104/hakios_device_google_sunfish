@@ -153,6 +153,8 @@ standalone)
 	chmod 600 "$OUT/standalone.img" "$OUT/standalone-flash.img" "$OUT/standalone-payload.bin"
 	# the boot partition is 64 MiB, its last 64 KiB at most the hash footer's
 	[ "$(stat -c %s "$OUT/standalone-flash.img")" -le $((64 * 1024 * 1024 - 65536)) ] || die "standalone-flash.img does not fit the boot partition"
+	# (the hash footer pads it to the partition's size)
+	avbtool add_hash_footer --image "$OUT/standalone-flash.img" --partition_size $((64 * 1024 * 1024)) --partition_name boot --algorithm NONE
 	ls -la "$OUT/standalone.img" "$OUT/standalone-flash.img"
 	;;
 *) die "unknown step $step (board kernel loader userland root dsuboot system darwin bootimg standalone)" ;;
