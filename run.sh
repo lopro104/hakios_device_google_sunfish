@@ -6,7 +6,7 @@
 # It RESETS the phone first (the loader writes the PMIC's reboot-reason register, so the reset lands in the stock bootloader in
 # about 4 s; a loader older than 2026-11-06 goes through Android until slot b's retries run out, about 50 s). Warn whoever is
 # using the phone. Before it: the kernel (make kernel), the loader (make loader) and userland/root.apfs + userland/system.apfs
-# (GL=1 REST=1 userland/build.sh) are built, and u-boot for this device is built: CROSS_COMPILE=aarch64-linux-gnu- uefi/u-boot/build.sh sunfish_storage
+# (GL=1 REST=1 userland/build.sh) are built, and u-boot for this device is built: u-boot/build.sh
 # The log goes to logs/<time>-run.log (git-ignored; it holds whatever the radio saw, so mask before pasting anywhere).
 cd "$(dirname "$(readlink -f "$0")")/../.." || exit 1
 . devices/sunfish/boot-args.sh

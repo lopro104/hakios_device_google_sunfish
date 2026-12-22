@@ -4,9 +4,12 @@ Apple Public Source License 2.0 (LICENSE.APSL), ported from HakiOS's kernel (htt
   drivers/gpu/hakios.adreno_a618.c
   drivers/gpu/hakios.rpmh_sm7150.c        the memory bandwidth vote
 
-GPL-2.0+ (the SPDX line in each file), for U-Boot:
+GPL-2.0+ (LICENSE.GPL-2.0; the SPDX line in each file), for U-Boot:
   u-boot/files/arch/arm/mach-snapdragon/board.c
   u-boot/files/arch/arm/mach-snapdragon/of_fixup.c
+  u-boot/common/files/                    from hakios-uefi (https://github.com/oosexgang/hakios-uefi), changed here; efi_hakios_rpmb.c is this port's
+  u-boot/common/hakios.patch              the same, changes to U-Boot's own files
+  u-boot/common/openssl-no-engine.patch   a change to U-Boot's lib/rsa/rsa-sign.c
 
 GPL-2.0, register tables generated from the sm7150-mainline Linux kernel (https://github.com/sm7150-mainline/linux):
   drivers/camera/csiphy0_regs.h           camss-csiphy-3ph-1-0.c

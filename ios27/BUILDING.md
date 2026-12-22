@@ -55,9 +55,12 @@ cd -
 
 ## 4. U-Boot
 
-Follow [u-boot/README.md](../u-boot/README.md) of this repository (sm7150-mainline's U-Boot with HakiOS's patch) and
-build the `sunfish_storage` variant, in `hakios-u-boot/u-boot/`, so that `hakios-u-boot/u-boot/build-sunfish_storage/u-boot.bin`
-exists.
+```sh
+u-boot/build.sh
+```
+
+This downloads sm7150-mainline's U-Boot, puts HakiOS's changes and this phone's files on it, and makes
+`hakios-u-boot/u-boot/build-sunfish_storage/u-boot.bin`. [u-boot/README.md](../u-boot/README.md) says what is in it.
 
 ## 5. Firmware from your phone
 
