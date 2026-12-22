@@ -142,20 +142,29 @@ ask(NSString *word)
 
 @end
 
-@interface AppDelegate : UIResponder <UIApplicationDelegate>
+/* An application made with the iOS 27 SDK has to use scenes (Info.plist UIApplicationSceneManifest names this class). */
+@interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @end
 
-@implementation AppDelegate
+@implementation SceneDelegate
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)options
 {
-	self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+	if (![scene isKindOfClass:UIWindowScene.class]) {
+		return;
+	}
+	self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
 	self.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:[BootSwitchController new]];
 	[self.window makeKeyAndVisible];
-	return YES;
 }
 
+@end
+
+@interface AppDelegate : UIResponder <UIApplicationDelegate>
+@end
+
+@implementation AppDelegate
 @end
 
 int
