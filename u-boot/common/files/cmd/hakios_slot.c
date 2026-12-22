@@ -260,6 +260,12 @@ int hakios_slot(int argc, char *const argv[])
 			slot_tables_free(&t);
 			return -EINVAL;
 		}
+		/*
+		 * ABL goes over by itself only to a slot marked successful, not to one with tries left: "no valid slot to
+		 * boot" and its menu otherwise (the Pixel 4a, 2026-12-22). Android marks its own once it has started, but
+		 * `fastboot set_active` may have taken that away.
+		 */
+		a[!s] |= SLOT_SUCCESSFUL;
 		a[s] = (a[s] | SLOT_UNBOOTABLE) & ~SLOT_SUCCESSFUL;
 	} else {
 		printf("hakios: which slot is active is ABL's to change (fastboot set_active) or Android's (bootctl)\n");
