@@ -4,7 +4,7 @@
 # boot image `fastboot boot` starts. ios27/BUILDING.md says what has to be there first.
 #
 #   ios27/build.sh              all of it
-#   ios27/build.sh STEP...      some: board kernel loader userland root dsuboot system darwin bootimg
+#   ios27/build.sh STEP...      some: board kernel loader userland root dsuboot system darwin bootimg, and standalone (a start without a PC)
 #
 #   SSH=1        the job list with an SSH server (darwin/userland/ssh.sh; keys in ../ssh beside the kernel's repository)
 #   FULL=1       with SYSTEM=1: everything Apple's system has (10.8 GB with 27.3: needs a bigger system part than 8.4 GB)
@@ -131,7 +131,25 @@ bootimg)
 	# (no hash footer: that is for flashing, and pads the image to the partition's 64 MB, 3 s more to send at every boot)
 	ls -la "$OUT/boot26.img"
 	;;
-*) die "unknown step $step (board kernel loader userland root dsuboot system darwin bootimg)" ;;
+standalone)
+	# a start without a PC: U-Boot, the loader, the kernel and the RAM disk in one image, with boot.sh's arguments (STANDALONE_ARGS:
+	# more of them). iOS itself is on the darwin partition already. Try it with `fastboot boot`, which writes nothing; not to be
+	# published: this phone's made-up identity is in the arguments. epoch: the build's time, until the network sets the clock
+	say "the boot image that needs no PC ($OUT/standalone.img)"
+	ub=$UBOOT_TREE/u-boot/build-sunfish_storage/u-boot.bin; loader=$HAKIOS/arch/arm64/boot/loader.efi
+	kernel=$XNU_SRC/BUILD/obj/mach.development.bcm2837
+	for f in "$ub" "$loader" "$kernel" "$IOS/dsuboot.apfs"; do [ -f "$f" ] || die "no $f"; done
+	args=$(PRINT_ARGS=1 bash "$IOS27_DIR/boot.sh" "${STANDALONE_ARGS:-}")
+	python3 "$HAKIOS/arch/arm64/boot/mkpayload.py" -o "$OUT/standalone-payload.bin" kernel="$kernel" ramdisk="$IOS/dsuboot.apfs" \
+		"--cmdline=$args ${STANDALONE_ARGS:-} epoch=$(date +%s)" >/dev/null
+	python3 "$UBOOT_TREE/tools/mkubootimg.py" -d sunfish -u "$ub" -l "$loader" -p "$OUT/standalone-payload.bin" \
+		--header-version 2 --pagesize 4096 -o "$OUT/standalone.img"
+	chmod 600 "$OUT/standalone.img" "$OUT/standalone-payload.bin"
+	# the boot partition is 64 MiB, its last 64 KiB at most the hash footer's
+	[ "$(stat -c %s "$OUT/standalone.img")" -le $((64 * 1024 * 1024 - 65536)) ] || die "standalone.img does not fit the boot partition"
+	ls -la "$OUT/standalone.img"
+	;;
+*) die "unknown step $step (board kernel loader userland root dsuboot system darwin bootimg standalone)" ;;
 esac
 done
 say "done"
