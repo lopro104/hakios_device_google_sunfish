@@ -145,10 +145,15 @@ standalone)
 		"--cmdline=$args ${STANDALONE_ARGS:-}" >/dev/null
 	python3 "$UBOOT_TREE/tools/mkubootimg.py" -d sunfish -u "$ub" -l "$loader" -p "$OUT/standalone-payload.bin" \
 		--header-version 2 --pagesize 4096 -o "$OUT/standalone.img"
-	chmod 600 "$OUT/standalone.img" "$OUT/standalone-payload.bin"
+	# the same for the boot partition: ABL gives up on a slot after 7 starts nothing marked successful (Android does it once it is up),
+	# so U-Boot marks the active slot at each start. Only for flashing: with `fastboot boot` it would mark the slot Android is in
+	printf 'hakios_start=setenv stdout serial; hakios slot successful; setenv stdout serial,vidconsole; hakios boot\n' > "$OUT/standalone.env"
+	python3 "$UBOOT_TREE/tools/mkubootimg.py" -d sunfish -u "$ub" -l "$loader" -p "$OUT/standalone-payload.bin" --env "$OUT/standalone.env" \
+		--header-version 2 --pagesize 4096 -o "$OUT/standalone-flash.img"
+	chmod 600 "$OUT/standalone.img" "$OUT/standalone-flash.img" "$OUT/standalone-payload.bin"
 	# the boot partition is 64 MiB, its last 64 KiB at most the hash footer's
-	[ "$(stat -c %s "$OUT/standalone.img")" -le $((64 * 1024 * 1024 - 65536)) ] || die "standalone.img does not fit the boot partition"
-	ls -la "$OUT/standalone.img"
+	[ "$(stat -c %s "$OUT/standalone-flash.img")" -le $((64 * 1024 * 1024 - 65536)) ] || die "standalone-flash.img does not fit the boot partition"
+	ls -la "$OUT/standalone.img" "$OUT/standalone-flash.img"
 	;;
 *) die "unknown step $step (board kernel loader userland root dsuboot system darwin bootimg standalone)" ;;
 esac
