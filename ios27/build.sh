@@ -128,8 +128,7 @@ bootimg)
 	python3 "$HAKIOS/arch/arm64/boot/mkpayload.py" -o "$OUT/usb-payload.bin" --usb loader.efi="$loader" >/dev/null
 	python3 "$UBOOT_TREE/tools/mkubootimg.py" -d sunfish -u "$ub" -l "$loader" -p "$OUT/usb-payload.bin" \
 		--header-version 2 --pagesize 4096 -o "$OUT/boot26.img"
-	# (a hash footer as a boot partition's: the bootloader of an unlocked phone checks it but boots either way)
-	avbtool add_hash_footer --image "$OUT/boot26.img" --partition_name boot --partition_size 67108864
+	# (no hash footer: that is for flashing, and pads the image to the partition's 64 MB, 3 s more to send at every boot)
 	ls -la "$OUT/boot26.img"
 	;;
 *) die "unknown step $step (board kernel loader userland root dsuboot system darwin bootimg)" ;;

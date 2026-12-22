@@ -17,7 +17,7 @@ The phone now runs iOS 27.3 (24C65), built the same way from that IPSW; this gui
 - A Pixel 4a (`sunfish`) with an unlocked bootloader, root in Android (KernelSU or Magisk; allow `su` for the shell),
   USB debugging on.
 - A Linux PC with about 80 GB free, and: `git clang lld python3 perl make flex bison m4 autoconf automake gawk curl
-  unzip mtools` plus `adb`, `fastboot` and `avbtool` (Android platform tools / AOSP's avb), `7z` 23 or newer (reads
+  unzip mtools` plus `adb` and `fastboot` (Android platform tools), `7z` 23 or newer (reads
   APFS), [ipsw](https://github.com/blacktop/ipsw), and LLVM 20 (`llvm20` on Fedora: Mesa's compiler for the GPU).
 - [theos](https://theos.dev/docs/installation-linux) in `~/theos` with its Linux toolchain and `iPhoneOS16.5.sdk`.
   The kernel repository's [Documentation/building.md](https://github.com/lopro104/hakios_kernel_google_sunfish/blob/sunfish-27/Documentation/building.md#linux)
