@@ -63,6 +63,7 @@ That list is generated from the code, so it is always current; this page only ex
 | Argument | What it does |
 | --- | --- |
 | `pm6150_battery=1` | Battery level and charging from the PM6150 power chip. |
+| `battery_limit_mv=3950` | Not on by default. Charges the battery to 3.95 V at most (any value from 3600 to 4450), for phones with the Lishen battery that can overheat: see [the battery](../README.md#the-battery-read-this-first). |
 | `torch=3` | The flashlight (Control Center's button). |
 | `haptic=5` | The vibration motor, for iOS's taps, vibrations and haptic feedback. |
 

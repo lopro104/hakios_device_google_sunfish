@@ -9,6 +9,30 @@
 > lopro104/hakios_kernel_google_sunfish, branch `sunfish-27`. The rest of this repository is the Darwin 16.5 port
 > (the old tree).
 
+## The battery: read this first
+
+Some Pixel 4a batteries can overheat ([Google's page](https://support.google.com/pixelphone/answer/15701861)). Google's
+Android update of January 2025 charges the affected ones, made by Lishen (LSN), to 3.95 V instead of 4.45 V. **iOS here
+does not do that by itself**: without the option below the battery charges to about 4.45 V, whoever made it.
+
+Which battery a phone has:
+
+- in iOS, over SSH: `sysctl kern.hakios.battery_type`
+- in Android, with root: `adb shell su -c cat /sys/class/power_supply/bms/battery_type`
+
+`8230015901` is ATL (not affected), `8230020501` is LSN (affected).
+
+With an LSN battery, or to go easy on any battery, add the boot argument `battery_limit_mv=3950`:
+
+```sh
+ios27/boot.sh "battery_limit_mv=3950"                                    # started from the PC
+STANDALONE_ARGS="battery_limit_mv=3950" ios27/build.sh standalone        # built into the image that starts without one
+```
+
+The phone then runs about half as long on a charge, and shows 100 % at the limit. A battery fuller than the limit is let
+down to it first, with the cable in too. This lowers the risk; it does not repair a battery. Stop using and charging a phone
+whose battery swells or gets unusually hot.
+
 Made by `tools/new-device.py` on 2026-11-04, from the file dtb. Edit it as the port goes.
 
 | What | Value |
