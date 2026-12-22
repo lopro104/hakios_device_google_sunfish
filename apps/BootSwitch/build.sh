@@ -30,6 +30,21 @@ arrow(644, False, (190, 255, 205))
 for name, size in (('AppIcon60x60@2x.png', 120), ('AppIcon60x60@3x.png', 180)):
     im.resize((size, size), Image.LANCZOS).save(f'{sys.argv[1]}/{name}')
 PY
+# "made with the iOS 27 SDK": UIKit draws an application linked against an older one the way that iOS looked (alerts, bars, lists)
+python3 -I - "$app/BootSwitch" <<'PY'
+import struct, sys
+data = bytearray(open(sys.argv[1], 'rb').read())
+at, done = 32, 0
+for _ in range(struct.unpack_from('<I', data, 16)[0]):
+    cmd, size = struct.unpack_from('<II', data, at)
+    if cmd == 0x32:                     # LC_BUILD_VERSION: platform, minos, sdk
+        struct.pack_into('<I', data, at + 16, 27 << 16); done += 1
+    elif cmd == 0x25:                   # LC_VERSION_MIN_IPHONEOS: version, sdk
+        struct.pack_into('<I', data, at + 12, 27 << 16); done += 1
+    at += size
+assert done == 1, done
+open(sys.argv[1], 'wb').write(data)
+PY
 ldid -S "$app/BootSwitch"
 (cd build && zip -qr BootSwitch.ipa Payload)
 ls -l build/BootSwitch.ipa
