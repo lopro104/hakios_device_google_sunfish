@@ -1,24 +1,35 @@
 #!/bin/bash
-set -e
-
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$DIR"
-
-# Ensure host tools (xnu-clang, ldid) can be located
+# build/BootSwitch.ipa, for ios27/install-ipa.sh. Needs theos' iPhoneOS 16.5 SDK, xnu-clang and ldid (as the port's other programs)
+# and Pillow for the icon.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
 export PATH="$HOME/hakios/xnu-deps/host/bin:$HOME/theos/toolchain/linux/iphone/bin:$PATH"
-
-mkdir -p build/BootSwitch.app
-
-xnu-clang -arch arm64 -isysroot "$HOME/theos/sdks/iPhoneOS16.5.sdk" -O1 \
-    -framework UIKit -framework Foundation \
-    -fobjc-arc \
-    main.m AppDelegate.m \
-    -o build/BootSwitch.app/BootSwitch
-
-cp Info.plist build/BootSwitch.app/Info.plist
-
-if command -v ldid >/dev/null 2>&1; then
-    ldid -S build/BootSwitch.app/BootSwitch 2>/dev/null || true
-fi
-
-echo "BootSwitch.app built successfully at: $DIR/build/BootSwitch.app"
+rm -rf build/Payload build/BootSwitch.ipa
+app=build/Payload/BootSwitch.app
+mkdir -p "$app"
+xnu-clang -arch arm64 -isysroot "$HOME/theos/sdks/iPhoneOS16.5.sdk" -miphoneos-version-min=16.0 -O1 -Wall -fobjc-arc \
+	-framework UIKit -framework Foundation main.m -o "$app/BootSwitch"
+cp Info.plist "$app/"
+python3 -I - "$app" <<'PY'
+import sys
+from PIL import Image, ImageDraw
+n = 1024
+im = Image.new('RGB', (n, n))
+d = ImageDraw.Draw(im)
+for y in range(n):
+    t = y / n
+    d.line([(0, y), (n, y)], fill=(int(64 - 34 * t), int(140 - 60 * t), int(255 - 45 * t)))
+def arrow(y, right, fill):
+    a, b, h = 210, 814, 58
+    s = 1 if right else -1
+    tip, tail = (b, a) if right else (a, b)
+    d.rounded_rectangle([min(tail, tip - s * 130), y - h // 2, max(tail, tip - s * 130), y + h // 2], h // 2, fill=fill)
+    d.polygon([(tip, y), (tip - s * 190, y - 135), (tip - s * 190, y + 135)], fill=fill)
+arrow(380, True, (255, 255, 255))
+arrow(644, False, (190, 255, 205))
+for name, size in (('AppIcon60x60@2x.png', 120), ('AppIcon60x60@3x.png', 180)):
+    im.resize((size, size), Image.LANCZOS).save(f'{sys.argv[1]}/{name}')
+PY
+ldid -S "$app/BootSwitch"
+(cd build && zip -qr BootSwitch.ipa Payload)
+ls -l build/BootSwitch.ipa
