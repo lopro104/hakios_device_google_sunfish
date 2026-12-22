@@ -134,14 +134,15 @@ bootimg)
 standalone)
 	# a start without a PC: U-Boot, the loader, the kernel and the RAM disk in one image, with boot.sh's arguments (STANDALONE_ARGS:
 	# more of them). iOS itself is on the darwin partition already. Try it with `fastboot boot`, which writes nothing; not to be
-	# published: this phone's made-up identity is in the arguments. epoch: the build's time, until the network sets the clock
+	# published: this phone's made-up identity is in the arguments. No epoch=: init takes the time from the PMIC's clock and the
+	# offset it keeps (/private/var/db/rtc-offset, written when boot.sh gives the time); an old epoch= would spoil both
 	say "the boot image that needs no PC ($OUT/standalone.img)"
 	ub=$UBOOT_TREE/u-boot/build-sunfish_storage/u-boot.bin; loader=$HAKIOS/arch/arm64/boot/loader.efi
 	kernel=$XNU_SRC/BUILD/obj/mach.development.bcm2837
 	for f in "$ub" "$loader" "$kernel" "$IOS/dsuboot.apfs"; do [ -f "$f" ] || die "no $f"; done
 	args=$(PRINT_ARGS=1 bash "$IOS27_DIR/boot.sh" "${STANDALONE_ARGS:-}")
 	python3 "$HAKIOS/arch/arm64/boot/mkpayload.py" -o "$OUT/standalone-payload.bin" kernel="$kernel" ramdisk="$IOS/dsuboot.apfs" \
-		"--cmdline=$args ${STANDALONE_ARGS:-} epoch=$(date +%s)" >/dev/null
+		"--cmdline=$args ${STANDALONE_ARGS:-}" >/dev/null
 	python3 "$UBOOT_TREE/tools/mkubootimg.py" -d sunfish -u "$ub" -l "$loader" -p "$OUT/standalone-payload.bin" \
 		--header-version 2 --pagesize 4096 -o "$OUT/standalone.img"
 	chmod 600 "$OUT/standalone.img" "$OUT/standalone-payload.bin"
