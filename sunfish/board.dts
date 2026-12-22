@@ -33,6 +33,11 @@
 	// hottest, thermal=2 holds the cores back when hot -- never below these (cores 0-5 A55, cores 6-7 A76; MHz)
 	thermal {
 		floor-mhz = <1000 1100>;
+		// (sm7150.dtsi thermal-zones: the A55s' sensors are controller 0's 1 to 6, the A76s' 9 to 12. The hottest of
+		// all was the memory's, near 65 C on a phone at rest. Android on this phone holds a core back at its own 110 C)
+		cpu-sensors = <0x7e 0x1e00>;
+		trip = <850>;
+		clear = <780>;
 	};
 
 	// The flashlight, for the feature "torch-pm6150l": the PM6150L's flash LED module (qcom,qpnp-flash-led-v2 at
