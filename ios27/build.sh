@@ -91,6 +91,8 @@ dsuboot)
 			echo "build.sh: no $FIRMWARE/image/camera-*.isp (extract-firmware.sh makes them): pictures without colour tuning" >&2
 		# the sensors DSP's configuration and the SoC's ids (not in fw/: the firmware container is mounted over it)
 		cp -r "$FIRMWARE/sensors-fw/sensors" "$FIRMWARE/sensors-fw/soc0" dsuboot-tree/sensors-fw/
+		# ... and the modules the audio DSP loads as files: a phone call's echo canceller
+		[ ! -d "$FIRMWARE/sensors-fw/dsp" ] || cp -r "$FIRMWARE/sensors-fw/dsp" dsuboot-tree/sensors-fw/
 		python3 "$HAKIOS/tools/apfs/mkapfs.py" -o dsuboot.apfs hakios=dsuboot-tree | tail -1
 	)
 	;;

@@ -17,7 +17,8 @@
 #                         audio DSP (adsp.mdt, adsp.bNN), the video engine (venus.mdt, venus.bNN): copied into the
 #                         boot image's fw/
 #   firmware/sensors-fw/  sensors/ (Android's /vendor/etc/sensors) and soc0/ (this phone's /sys/devices/soc0, without
-#                         its serial number): what hakios-fastrpc serves the sensors DSP
+#                         its serial number), dsp/ (the echo canceller the DSP loads for a call): what hakios-fastrpc
+#                         serves the DSP
 #   firmware/container/   the firmware container written after the system image: modem/ (the modem partition's
 #                         image/), tftp/wlanmdsp.mbn, tftp/vendor/mbn/ (carrier configs), wlan/bdwlan-sunfish.bin, the GPU's files, and rmtfs/ -- THIS
 #                         PHONE'S modemst1, modemst2, fsg and fsc partitions, read (never written) under root: they
@@ -59,7 +60,7 @@ mkdir -p "$tmp/image" "$tmp/sensors-fw/soc0" "$tmp/container/modem" "$tmp/contai
 # /vendor/firmware, so they are packed into one archive under su, pulled, and the archive removed again.
 if [ -z "$vendor" ]; then
 	stage=/data/local/tmp/hakios-vendor.tar
-	adb shell "su -c 'cd / && tar -cf $stage vendor/firmware vendor/etc/sensors vendor/firmware_mnt/image vendor/rfs/msm/mpss/readonly/vendor/mbn vendor/lib64/camera/com.google.tuned.s5_imx363.bin vendor/lib64/camera/com.google.tuned.s5_imx355.bin vendor/lib64/camera/com.google.ghawb.tuning.imx363.so vendor/lib64/camera/com.google.ghawb.tuning.imx355.so 2>/dev/null; chmod 644 $stage'" >/dev/null 2>&1 || true
+	adb shell "su -c 'cd / && tar -cf $stage vendor/firmware vendor/etc/sensors vendor/etc/acdbdata vendor/dsp/adsp/smecns_v2_module.so.1 vendor/firmware_mnt/image vendor/rfs/msm/mpss/readonly/vendor/mbn vendor/lib64/camera/com.google.tuned.s5_imx363.bin vendor/lib64/camera/com.google.tuned.s5_imx355.bin vendor/lib64/camera/com.google.ghawb.tuning.imx363.so vendor/lib64/camera/com.google.ghawb.tuning.imx355.so 2>/dev/null; chmod 644 $stage'" >/dev/null 2>&1 || true
 	got=0; adb pull "$stage" "$tmp/vendor.tar" >/dev/null 2>&1 || got=1
 	adb shell "su -c 'rm -f $stage'" >/dev/null 2>&1 || true
 	[ $got -eq 0 ] || { echo "extract-firmware.sh: cannot read /vendor under su (root in Android is needed)" >&2; exit 1; }
@@ -78,6 +79,19 @@ for f in cs35l41-dsp1-spk-prot.wmfw cs35l41-dsp1-spk-prot.bin R-cs35l41-dsp1-spk
 	cp "$vendor_root/firmware/$f" "$tmp/image/$f"
 done
 cp -a "$vendor_root/etc/sensors" "$tmp/sensors-fw/sensors"
+# a phone call's echo canceller and microphone levels, from Google's acdb files: image/voice-tx.hvt, which the kernel
+# gives to the audio DSP (sm7150_adsp.c)
+if [ -f "$vendor_root/etc/acdbdata/Global_cal.acdb" ]; then
+	python3 -I "$(dirname "$0")/voicetuning.py" "$vendor_root/etc/acdbdata" "$tmp/image/voice-tx.hvt" >/dev/null
+else
+	echo "extract-firmware.sh: no $vendor_root/etc/acdbdata: phone calls without the maker's echo canceller" >&2
+fi
+# ... and the canceller itself, which is not in the DSP's firmware: the DSP asks hakios-fastrpc for this file
+if [ -f "$vendor_root/dsp/adsp/smecns_v2_module.so.1" ]; then
+	mkdir -p "$tmp/sensors-fw/dsp" && cp "$vendor_root/dsp/adsp/smecns_v2_module.so.1" "$tmp/sensors-fw/dsp/"
+else
+	echo "extract-firmware.sh: no $vendor_root/dsp/adsp/smecns_v2_module.so.1: phone calls without the maker's echo canceller" >&2
+fi
 # the cameras' colour tuning, made by camtuning.py: image/camera-<sensor>.isp, which the camera's processor in
 # cameracaptured reads (camera_device.c, load_tuning). The lens shading from the CamX (Chromatix) tuning file, the
 # colour matrices and the white point from Google's own white balance tuning (camtuning.py --google)
