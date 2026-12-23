@@ -2,9 +2,10 @@
 
 > **iOS 27.3 runs on the Pixel 4a**: home screen, touch, buttons, Wi-Fi, 4G mobile data and SMS, phone calls (new, with
 > the boot-arg `voice_call=1`; the other side hears an echo on speakerphone; not over 4G yet), Personal Hotspot
-> (new; tried with one Android phone), Bluetooth, the speaker and the microphone, both cameras, location, sensors (auto-rotate, auto-brightness), flashlight, vibration, and the Adreno 618
+> (new; tried with one Android phone), Bluetooth, the speaker and the microphone, the headphone jack (new: iOS switches to the
+> headphones and back by itself; no calls through it and no headset microphone yet), both cameras, location, sensors (auto-rotate, auto-brightness), flashlight, vibration, and the Adreno 618
 > drawing Liquid Glass through Metal. Partial: the battery percentage is often wrong, and many Metal games draw with errors
-> (the OpenGL game tested runs at 60 frames/s). Not working: fingerprint, compass, headphone jack, Apple ID.
+> (the OpenGL game tested runs at 60 frames/s). Not working: fingerprint, compass, Apple ID.
 > **To build and boot it: [ios27/BUILDING.md](ios27/BUILDING.md)**; what works: [sunfish/README.md](sunfish/README.md);
 > the boot arguments in plain words: [ios27/BOOT-ARGS.md](ios27/BOOT-ARGS.md). The kernel is
 > lopro104/hakios_kernel_google_sunfish, branch `sunfish-27`. The rest of this repository is the Darwin 16.5 port
