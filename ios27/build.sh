@@ -50,8 +50,8 @@ userland)
 		cd "$HAKIOS"
 		. darwin/userland/env.sh
 		[ "${SSH:-0}" = 1 ] && bash darwin/userland/ssh.sh
-		# the earpiece is the upper speaker (0x40), the left channel
-		HAKIOS_EARPIECE=0 bash darwin/userland/inj26.sh
+		# the earpiece is the upper speaker (0x40), the left channel; the microphone is at full level, an iPhone's 18 dB under it
+		HAKIOS_EARPIECE=0 HAKIOS_MIC_SHIFT=3 bash darwin/userland/inj26.sh
 		# CHIP=618: the A618's tables; the plug-in built for another Adreno refuses this one (no GPU, no Liquid Glass)
 		HAKIOS_METAL_CHIP=618 bash darwin/userland/metal.sh
 	)
