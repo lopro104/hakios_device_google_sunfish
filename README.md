@@ -85,6 +85,20 @@ says where its numbers came from; that is the map of what to rewrite.
 - [ ] **Cellular**: hakios.mpss.c, hakios.qmi.c, hakios.nas.c, hakios.ipa.c, hakios.cell.c; soc.args carries the addresses, the IPA layout is for IPA 4.11 (docs/cellular.md)
 - [ ] **Haptics and cameras**: hakios.haptic.c, hakios.camera.c
 
+## Is yours Barely Blue? Help wanted
+
+iOS is told the phone's colour: the bootloader has a word for it, U-Boot keeps that word and the loader turns it into an
+iPhone 11's number for the colour. The word of a Just Black phone is `BLK`, read on one. **The word of a Barely Blue one is not
+known**, so on a blue phone iOS says "unknown" where it would name a colour, and nothing else is different. If you have one,
+please open an issue with what this prints in Android (it is the colour only, nothing private):
+
+```
+adb shell getprop ro.boot.hardware.color
+```
+
+The iPhone 11 has no light blue, so tell us which of its colours you would like best: black, white, yellow, green, purple or
+red. The list is `colors[]` in the common repository's `arch/arm64/boot/src/run.c`.
+
 ## Configuration
 
 The kernel's settings are layered the way an Android kernel's are: the common kernel, the SoC's, this phone's

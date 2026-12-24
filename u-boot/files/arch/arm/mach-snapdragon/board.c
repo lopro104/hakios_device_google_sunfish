@@ -208,6 +208,11 @@ static void qcom_psci_fixup(void *fdt)
  */
 static const char * const qcom_cdt_names[] = { "bt_addr", "wlan_mac1", "wlan_mac2" };
 static char qcom_cdt_values[3][24] __section(".data") = { { 0 } };
+/*
+ * And the colour of its back, in ABL's word: androidboot.hardware.color= of the command line it gives Android (Android's
+ * ro.boot.hardware.color). Handed on as /chosen/hardware-color; the HakiOS loader tells iOS.
+ */
+static char qcom_color[24] __section(".data") = { 0 };
 
 static void qcom_keep_cdt(const void *fdt)
 {
@@ -222,14 +227,34 @@ static void qcom_keep_cdt(const void *fdt)
 			qcom_cdt_values[i][17] = 0;
 		}
 	}
+
+	offset = fdt_path_offset(fdt, "/chosen");
+	if (offset >= 0) {
+		const char *args = fdt_getprop(fdt, offset, "bootargs", NULL);
+		const char *key = "androidboot.hardware.color=";
+		const char *at = args ? strstr(args, key) : NULL;
+
+		if (at) {
+			at += strlen(key);
+			for (int i = 0; i < sizeof(qcom_color) - 1 && at[i] && at[i] != ' '; i++)
+				qcom_color[i] = at[i];
+		}
+	}
 }
 
 int qcom_fixup_cdt(void *blob)
 {
 	int chosen, cdt, cdb2, ret = 0;
 
+	if (qcom_color[0]) {
+		chosen = fdt_find_or_add_subnode(blob, 0, "chosen");
+		ret = chosen < 0 ? chosen : fdt_setprop_string(blob, chosen, "hardware-color", qcom_color);
+		if (ret)
+			return ret;
+	}
 	if (!qcom_cdt_values[0][0] && !qcom_cdt_values[1][0] && !qcom_cdt_values[2][0])
 		return 0;
+	/* (adding a property moves what is after it: the node is looked for again) */
 	chosen = fdt_find_or_add_subnode(blob, 0, "chosen");
 	cdt = chosen < 0 ? chosen : fdt_find_or_add_subnode(blob, chosen, "cdt");
 	cdb2 = cdt < 0 ? cdt : fdt_find_or_add_subnode(blob, cdt, "cdb2");
