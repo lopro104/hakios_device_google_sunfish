@@ -50,6 +50,7 @@ cd ../../../hakios26
 cc -O2 -o arch/arm64/tools/pacstrip arch/arm64/tools/pacstrip.c -lcrypto
 arch/arm64/tools/pacstrip cache ../ios27/dyld-strip ../ios27/dyld/dyld_shared_cache_arm64e{,.[0-9]*}
 python3 darwin/tools/fips26.py ../ios27/dyld-strip compute
+python3 darwin/tools/motion26.py ../ios27/dyld-strip      # CoreMotion without a sensor processor
 cd -
 ```
 
