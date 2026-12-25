@@ -23,13 +23,15 @@ How to build and boot: [../ios27/BUILDING.md](../ios27/BUILDING.md).
 | Sound | The speaker through the audio DSP (`adsp=9`): ringtones, clicks, video, music; both amplifiers run Cirrus's protection firmware (`amp_fw=1`) at the stock gain (the per-phone calibration from persist is not read yet). The microphone: see below. |
 | Sensors | Accelerometer, gyroscope, light sensor (`fastrpc=1 sns=2`): auto-rotate, auto-brightness, and device motion for apps (about 14 updates/s). No compass yet: iOS is not given the magnetometer. |
 | Flashlight, vibration | `torch=3`, `haptic=5`. |
-| Video decoding | H.264 in hardware (Venus, `venus=7`) for VideoToolbox (YouTube plays through it). Frames are decoded straight into iOS's own buffers (no copy); `hakios_vzc=0` copies instead, `hakios_vdec=0` uses the software decoder. HEVC not yet. |
+| Video | H.264 and HEVC in hardware (Venus, `venus=7`) for VideoToolbox (YouTube plays through it). Frames are decoded straight into iOS's own buffers (no copy); `hakios_vzc=0` copies instead, `hakios_vdec=0` uses the software decoder. Encoding is in hardware too: Camera films in 1080p with sound (about 17 pictures/s so far), and screen recordings are saved to Photos (about 8 pictures/s in the one looked at). |
+| Headphone jack | The WCD937x (`jack=1`): iOS switches to the headphones and back by itself, and the volume buttons work. Calls through it and a headset's microphone are not done. |
+| Passcode | With `passcode=1` (off by default): set, change and turn off in Settings, lock and unlock, waiting times after wrong codes. It locks the screen; the data on the flash is NOT encrypted with it. |
 | Apps | Decrypted apps install as user apps through installd: `ios27/install-ipa.sh APP.ipa PHONE` signs the bundle ad hoc and installs it into its own container, and it stays after a reboot. Apps in `/private/var/jb/Applications` (shown inside `/Applications`) are re-registered at every boot by `hakios-lsapps`, since LaunchServices drops them at each boot (`lsapps=0` skips that). Spotify, YouTube and others run. |
 | Apple ID | The phone activates itself (hactivation, `STOREFRONT=1`); sign-in reaches Apple and stops at device attestation (anisette). |
 | Cellular | With `baseband=1 modem_data=1` (off by default), one SIM: registration on 4G, SMS, and mobile data (pages load in Safari with Wi-Fi off; about 30-40 Mbit/s each way). iOS's own baseband manager boots the modem through the Qualcomm bridge (the iPhone 12's Mav20 firmware bundle, which you extract from its IPSW yourself), CommCenter's QMI clients talk to it, and the data goes through the IPA v4.2. Not tried yet: calls, the eSIM. |
 | Camera | Both cameras (IMX363 back, IMX355 front) stream into `/dev/hakios-camera` (`cam=5`, powered only while used), and apps see both, with the usual video presets (640x480 up to 1080p60). Camera.app works on both cameras: live preview in the right shape, photos saved to Photos, colour tuning from the phone's own calibration, only the cameras the phone has (no 0.5x). Still rough: slow to start, colours off, grainy in the dark, no manual exposure. |
 | Microphone | Apps record through iOS's own audio stack (AVAudioRecorder, tested with the permission granted; the permission prompt not yet seen). |
-| Not yet | Siri (its circle shows, it does not answer), the 3.5 mm jack, the fingerprint sensor, booting without the PC. |
+| Not yet | Siri (its circle shows, it cannot answer requests), the fingerprint sensor, booting without the PC. |
 
 ## How it was made
 
