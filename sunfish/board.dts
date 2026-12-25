@@ -38,8 +38,9 @@
 		cpu-sensors = <0x7e 0x1e00>;
 		trip = <850>;
 		clear = <780>;
-		// (the battery's or quiet_therm, the warmer: Qualcomm's table for this phone has 50 and 54 C)
-		phone-trip = <500 450>;
+		// (the warmest of the battery, quiet_therm and the case's sensor, skin-therm: Android holds the A76s to 1.3 GHz at 45 C, the A55s from 48)
+		phone-trip = <480 450>;
+		phone-floor-mhz = <1200 1300>;
 	};
 
 	// The flashlight, for the feature "torch-pm6150l": the PM6150L's flash LED module (qcom,qpnp-flash-led-v2 at
